@@ -22,6 +22,8 @@
   <properties>
     <!-- Java LTS vigente. Se o seu JDK for outro (ex.: 21), ajuste aqui e no ci.yml. -->
     <java.version>25</java.version>
+    <!-- BouncyCastle não é gerenciado pelo BOM do Boot; versão conferida no Maven Central. -->
+    <bouncycastle.version>1.85.2</bouncycastle.version>
   </properties>
 
   <dependencies>
@@ -57,6 +59,19 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
+    </dependency>
+
+    <!-- Hash de senha com Argon2id. Só o módulo de criptografia do Spring Security (sem o
+         starter inteiro: o Security completo entra no incremento do login).
+         O Argon2PasswordEncoder precisa do BouncyCastle em runtime. -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-crypto</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>${bouncycastle.version}</version>
     </dependency>
 
     <!-- Testes -->
