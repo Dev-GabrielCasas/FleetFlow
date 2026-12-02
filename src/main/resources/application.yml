@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: fleetflow
+
+  # Conexão da APLICAÇÃO: papel restrito (fleetflow_app). Sem senha aqui:
+  # ela vem de variável de ambiente (ou do profile "local", só para dev).
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER:fleetflow_app}
+    password: ${DB_APP_PASSWORD}
+
+  # Conexão das MIGRATIONS: papel dono (fleetflow_owner). O Flyway usa a própria conexão,
+  # separada da aplicação, e é isso que mantém o app sem privilégio de dono.
+  flyway:
+    url: ${DB_URL}
+    user: ${DB_OWNER_USER:fleetflow_owner}
+    password: ${DB_OWNER_PASSWORD}
+
+  jpa:
+    # Evita abrir a sessão do Hibernate durante a renderização da view: queries "escondidas"
+    # fora da transação (e fora do contexto da conta) seriam um risco para o RLS.
+    open-in-view: false
+    hibernate:
+      # O schema é do Flyway. O Hibernate só confere se as entidades batem com ele.
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

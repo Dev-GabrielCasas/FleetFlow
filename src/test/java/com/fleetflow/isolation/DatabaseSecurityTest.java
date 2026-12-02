@@ -1,0 +1,53 @@
+package com.fleetflow.isolation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fleetflow.support.PostgresIntegrationTest;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * Prova que a "fundação" do isolamento está correta. Se a aplicação conectasse como superusuário
+ * ou dono, o RLS seria ignorado e todos os outros testes de isolamento passariam sem valor.
+ */
+class DatabaseSecurityTest extends PostgresIntegrationTest {
+
+  @Autowired JdbcTemplate jdbc;
+
+  @Test
+  @DisplayName("a aplicação conecta com papel restrito: não é superusuário nem ignora RLS")
+  void applicationRoleIsRestricted() {
+    assertThat(jdbc.queryForObject("select current_user", String.class)).isEqualTo("fleetflow_app");
+
+    Boolean dangerous =
+        jdbc.queryForObject(
+            "select rolsuper or rolbypassrls from pg_roles where rolname = current_user",
+            Boolean.class);
+    assertThat(dangerous).isFalse();
+  }
+
+  @Test
+  @DisplayName("toda tabela do schema public (exceto o histórico do Flyway) tem RLS forçado")
+  void everyBusinessTableHasForcedRls() {
+    // Guardião para o futuro: uma tabela nova sem RLS faz este teste falhar.
+    // Quando criarmos as tabelas de autenticação (que não têm RLS, por desenho), entram numa
+    // lista de exceções explícita aqui.
+    List<String> withoutRls =
+        jdbc.queryForList(
+            """
+            select c.relname
+              from pg_class c
+              join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'public'
+               and c.relkind = 'r'
+               and c.relname <> 'flyway_schema_history'
+               and not (c.relrowsecurity and c.relforcerowsecurity)
+            """,
+            String.class);
+
+    assertThat(withoutRls).as("tabelas sem RLS forçado").isEmpty();
+  }
+}

@@ -1,0 +1,19 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest   # já tem Docker, que o Testcontainers precisa
+    steps:
+      - uses: actions/checkout@v4   # confira se há versão mais nova ao criar o repositório
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'        # mesmo valor de java.version no pom.xml
+          cache: maven
+      # Compila, roda todos os testes (inclui isolamento, com Postgres real) e empacota.
+      # Na branch protection do GitHub, marque este job como obrigatório para o merge.
+      - run: ./mvnw -B verify

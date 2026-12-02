@@ -1,0 +1,16 @@
+# Postgres local para desenvolvimento.
+# Uso: docker compose up -d
+services:
+  db:
+    image: postgres:17   # fixar a mesma major que for usada em produção
+    environment:
+      POSTGRES_DB: fleetflow
+      POSTGRES_PASSWORD: postgres   # superusuário local; a aplicação NUNCA usa este papel
+    ports:
+      - "5432:5432"
+    volumes:
+      - fleetflow-pgdata:/var/lib/postgresql/data
+      # Cria os papéis fleetflow_owner e fleetflow_app (só roda na primeira criação do volume)
+      - ./docker/postgres/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+volumes:
+  fleetflow-pgdata:
