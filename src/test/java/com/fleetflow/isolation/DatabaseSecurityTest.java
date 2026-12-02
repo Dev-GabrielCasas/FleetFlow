@@ -30,11 +30,12 @@ class DatabaseSecurityTest extends PostgresIntegrationTest {
   }
 
   @Test
-  @DisplayName("toda tabela do schema public (exceto o histórico do Flyway) tem RLS forçado")
+  @DisplayName("toda tabela de negócio tem RLS forçado (exceções: histórico do Flyway e auth_*)")
   void everyBusinessTableHasForcedRls() {
-    // Guardião para o futuro: uma tabela nova sem RLS faz este teste falhar.
-    // Quando criarmos as tabelas de autenticação (que não têm RLS, por desenho), entram numa
-    // lista de exceções explícita aqui.
+    // Guardião: uma tabela nova sem RLS faz este teste falhar.
+    // Exceção por convenção (ADR-016): tabelas "auth_*" não têm RLS, porque são consultadas antes
+    // de sabermos a conta (clique no link do e-mail, tentativa de login). Uma tabela de negócio
+    // NUNCA pode usar esse prefixo para escapar do teste: revise isso em code review.
     List<String> withoutRls =
         jdbc.queryForList(
             """
@@ -44,6 +45,7 @@ class DatabaseSecurityTest extends PostgresIntegrationTest {
              where n.nspname = 'public'
                and c.relkind = 'r'
                and c.relname <> 'flyway_schema_history'
+               and left(c.relname, 5) <> 'auth_'
                and not (c.relrowsecurity and c.relforcerowsecurity)
             """,
             String.class);
