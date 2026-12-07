@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{confirm.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{confirm.heading}">Confirmar seu e-mail</h1>
+  <p th:text="#{confirm.body}">Clique no botão para ativar a conta.</p>
+  <form th:action="@{/cadastro/confirmar}" method="post">
+    <input type="hidden" name="token" th:value="${token}">
+    <button class="button" type="submit" th:text="#{confirm.submit}">Confirmar e-mail</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

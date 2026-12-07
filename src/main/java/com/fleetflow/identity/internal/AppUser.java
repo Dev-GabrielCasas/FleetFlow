@@ -28,6 +28,9 @@ public class AppUser {
 
   private String username;
 
+  @Column(name = "full_name")
+  private String fullName;
+
   @Column(name = "password_hash", nullable = false)
   private String passwordHash;
 
@@ -39,6 +42,12 @@ public class AppUser {
 
   @Column(name = "must_change_password", nullable = false)
   private boolean mustChangePassword;
+
+  @Column(name = "terms_version")
+  private String termsVersion;
+
+  @Column(name = "terms_accepted_at")
+  private Instant termsAcceptedAt;
 
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
@@ -66,6 +75,24 @@ public class AppUser {
   /** Administrador ou gestor: entra por e-mail, que precisa ser confirmado. */
   public static AppUser withEmail(UUID accountId, Role role, String email, String passwordHash) {
     return new AppUser(accountId, role, email, null, passwordHash, false);
+  }
+
+  /**
+   * Primeiro administrador da conta, criado no cadastro da empresa. Guarda qual versão dos Termos
+   * foi aceita e quando (LGPD).
+   */
+  public static AppUser registeredAdmin(
+      UUID accountId,
+      String fullName,
+      String email,
+      String passwordHash,
+      String termsVersion,
+      Instant termsAcceptedAt) {
+    AppUser admin = withEmail(accountId, Role.ADMIN, email, passwordHash);
+    admin.fullName = fullName;
+    admin.termsVersion = termsVersion;
+    admin.termsAcceptedAt = termsAcceptedAt;
+    return admin;
   }
 
   /** Operador: entra por usuário@slug e nasce com senha provisória (troca obrigatória). */
@@ -97,6 +124,10 @@ public class AppUser {
 
   public String getUsername() {
     return username;
+  }
+
+  public String getFullName() {
+    return fullName;
   }
 
   public boolean isActive() {

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{confirmed.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{confirmed.heading}">Conta ativada!</h1>
+  <div class="info">
+    <p th:text="#{confirmed.company(${companyName})}">Empresa</p>
+    <p th:text="#{confirmed.slug(${slug})}">Código da empresa</p>
+  </div>
+  <p th:text="#{confirmed.slug.hint(${slug})}">Operadores entram com usuário@código.</p>
+  <p class="muted" th:text="#{confirmed.soon}">A tela de entrada chega na próxima etapa.</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

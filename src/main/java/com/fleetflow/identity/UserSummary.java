@@ -9,6 +9,7 @@ public record UserSummary(
     Role role,
     String email,
     String username,
+    String fullName,
     boolean active,
     boolean emailVerified,
     boolean mustChangePassword) {}

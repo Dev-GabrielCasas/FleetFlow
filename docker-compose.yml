@@ -1,4 +1,4 @@
-# Postgres local para desenvolvimento.
+# Serviços locais para desenvolvimento.
 # Uso: docker compose up -d
 services:
   db:
@@ -12,5 +12,14 @@ services:
       - fleetflow-pgdata:/var/lib/postgresql/data
       # Cria os papéis fleetflow_owner e fleetflow_app (só roda na primeira criação do volume)
       - ./docker/postgres/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+
+  # Caixa de entrada de teste: captura os e-mails enviados pela aplicação.
+  # Interface web: http://localhost:8025   |   SMTP: localhost:1025
+  mailpit:
+    image: axllent/mailpit   # recomendável fixar uma versão específica depois de conferir no Docker Hub
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
 volumes:
   fleetflow-pgdata:

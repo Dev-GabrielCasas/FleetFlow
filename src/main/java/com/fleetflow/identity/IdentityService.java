@@ -2,6 +2,7 @@ package com.fleetflow.identity;
 
 import com.fleetflow.identity.internal.AppUser;
 import com.fleetflow.identity.internal.AppUserRepository;
+import com.fleetflow.identity.internal.EmailAddresses;
 import com.fleetflow.identity.internal.LoginLookup;
 import com.fleetflow.identity.internal.PasswordHasher;
 import com.fleetflow.identity.internal.PasswordPolicy;
@@ -25,9 +26,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class IdentityService {
 
-  // E-mail de admin/gestor PRECISA ter ponto no domínio: é isso que o distingue do login do
-  // operador (usuario@slug, onde o slug não tem ponto). Ver ADR-016.
-  private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$");
   private static final Pattern USERNAME = Pattern.compile("^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$");
 
   private final AccountScope scope;
@@ -48,7 +46,10 @@ public class IdentityService {
     if (role == Role.OPERATOR) {
       throw new IllegalArgumentException("Operador não tem e-mail: use createOperator");
     }
-    String normalized = normalizeEmail(email);
+    String normalized = EmailAddresses.normalizeOrNull(email);
+    if (normalized == null) {
+      throw new IllegalArgumentException("E-mail inválido");
+    }
     PasswordPolicy.validate(rawPassword, normalized);
 
     // O hash é calculado ANTES de abrir a transação: é CPU pesada e não devemos segurar uma
@@ -116,21 +117,15 @@ public class IdentityService {
     }
   }
 
-  private static String normalizeEmail(String email) {
-    String normalized = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-    if (normalized.length() > 254 || !EMAIL.matcher(normalized).matches()) {
-      throw new IllegalArgumentException("E-mail inválido");
-    }
-    return normalized;
-  }
-
-  private static UserSummary toSummary(AppUser u) {
+  /** Visível ao pacote: o RegistrationService também monta resumos. */
+  static UserSummary toSummary(AppUser u) {
     return new UserSummary(
         u.getId(),
         u.getAccountId(),
         u.getRole(),
         u.getEmail(),
         u.getUsername(),
+        u.getFullName(),
         u.isActive(),
         u.isEmailVerified(),
         u.isMustChangePassword());

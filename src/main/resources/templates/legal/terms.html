@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{legal.terms.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{legal.terms.title}">Termos de Serviço</h1>
+  <p class="info" th:text="#{legal.draft(${version})}">Rascunho</p>
+  <p th:text="#{legal.terms.p1}">p1</p>
+  <p th:text="#{legal.terms.p2}">p2</p>
+  <p th:text="#{legal.terms.p3}">p3</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

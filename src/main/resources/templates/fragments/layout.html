@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · ' + #{app.name}">FleetFlow</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<footer class="footer" th:fragment="footer">
+  <a th:href="@{/termos}" th:text="#{legal.terms.link}">Termos de Serviço</a>
+  <a th:href="@{/privacidade}" th:text="#{legal.privacy.link}">Política de Privacidade</a>
+</footer>
+</body>
+</html>

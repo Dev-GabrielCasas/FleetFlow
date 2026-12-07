@@ -1,6 +1,7 @@
 package com.fleetflow.support;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
@@ -18,6 +19,7 @@ import org.testcontainers.utility.MountableFile;
  * se for assim.
  */
 @SpringBootTest
+@Import(TestEmailConfig.class)
 public abstract class PostgresIntegrationTest {
 
   // Container "singleton": iniciado uma vez e reaproveitado por todas as classes de teste.
@@ -48,5 +50,10 @@ public abstract class PostgresIntegrationTest {
     registry.add("spring.flyway.url", () -> url);
     registry.add("spring.flyway.user", () -> "fleetflow_owner");
     registry.add("spring.flyway.password", () -> "owner_dev_only");
+    // Configurações exigidas pela aplicação (sem valor padrão de propósito). O e-mail nunca sai de
+    // verdade: o TestEmailConfig troca o remetente por um gravador.
+    registry.add("spring.mail.host", () -> "localhost");
+    registry.add("fleetflow.public-base-url", () -> "http://localhost:8080");
+    registry.add("fleetflow.mail.from", () -> "FleetFlow <teste@fleetflow.local>");
   }
 }
