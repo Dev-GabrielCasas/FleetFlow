@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{invalid.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{invalid.heading}">Link inválido ou expirado</h1>
+  <p th:text="#{invalid.body}">Este link já foi usado ou venceu.</p>
+  <a class="button" th:href="@{/cadastro}" th:text="#{invalid.retry}">Voltar ao cadastro</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

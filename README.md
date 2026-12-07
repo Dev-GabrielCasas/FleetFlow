@@ -2,29 +2,35 @@
 
 SaaS multiempresa para controle de frota (equipamentos, produção, combustível e manutenção) de pequenas empresas de terraplenagem e transporte.
 
-Stack: Java + Spring Boot (monolito modular), PostgreSQL com RLS, Flyway, Testcontainers.
+Stack: Java + Spring Boot (monolito modular), PostgreSQL com RLS, Flyway, Thymeleaf, Testcontainers.
 
 ## Pré-requisitos
 - JDK (LTS vigente; o `pom.xml` usa `java.version` 25)
-- Maven (só para gerar o wrapper na primeira vez)
-- Docker
+- Docker (Docker Desktop no Windows, com WSL2)
 
-## Primeira vez
-```bash
-mvn wrapper:wrapper          # gera ./mvnw (commitar os arquivos gerados)
-docker compose up -d         # Postgres local com os papéis fleetflow_owner / fleetflow_app
-./mvnw verify                # compila e roda os testes (Testcontainers sobe um Postgres próprio)
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+## Rodando localmente
+```powershell
+docker compose up -d     # Postgres (5432) e Mailpit (SMTP 1025, interface 8025)
+./mvnw verify            # compila e roda os testes (o Testcontainers sobe um Postgres próprio)
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
-Saúde: http://localhost:8080/actuator/health
+- Aplicação: http://localhost:8080 (abre o cadastro de empresa)
+- E-mails enviados pela aplicação (links de confirmação): http://localhost:8025
+- Saúde: http://localhost:8080/actuator/health
+
+## Variáveis de ambiente (produção)
+`DB_URL`, `DB_APP_PASSWORD`, `DB_OWNER_PASSWORD` (e opcionalmente `DB_APP_USER`, `DB_OWNER_USER`);
+`MAIL_HOST`, `MAIL_FROM` (e `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_AUTH`, `MAIL_STARTTLS`);
+`APP_BASE_URL` (usada nos links dos e-mails, sem barra no final).
 
 ## Como o isolamento entre contas funciona
 1. Toda tabela de negócio tem `account_id` e RLS forçado (`db/migration`).
 2. A aplicação conecta com um papel sem privilégio de dono (`fleetflow_app`).
 3. Todo acesso a dados passa por `AccountScope`, que grava o contexto da conta na transação.
-4. `src/test/java/com/fleetflow/isolation` prova que a conta A não lê, edita nem apaga dados da B.
+4. Tabelas `auth_*` não têm RLS por desenho (ADR-016) e são usadas só pelo módulo `identity`.
+5. `src/test/java/com/fleetflow/isolation` prova que a conta A não lê, edita nem apaga dados da B.
 
 ## Estrutura
-- `accounts/` módulo (API pública na raiz; `internal/` é privado)
-- `shared/db/` contexto da conta por transação
-- `docs/adr/` decisões de arquitetura
+- `accounts/` e `identity/`: módulos (API pública na raiz; `internal/` é privado)
+- `shared/`: contexto da conta por transação, limite de tentativas, e-mail, segurança web
+- `docs/adr/`: decisões de arquitetura

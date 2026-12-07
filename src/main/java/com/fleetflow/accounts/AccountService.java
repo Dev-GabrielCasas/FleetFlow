@@ -8,6 +8,7 @@ import com.fleetflow.shared.db.AccountScope;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -15,15 +16,17 @@ import org.springframework.stereotype.Service;
 /**
  * Porta pública do módulo "accounts".
  *
- * <p>Nesta fase os métodos recebem o accountId explicitamente. Quando o login existir (módulo
- * identity), esse id virá do usuário autenticado, junto com userId e role (ver Fase 3: contexto
- * {accountId, userId, role} + requirePermission).
+ * <p>Os métodos recebem o accountId explicitamente. Quando houver usuário autenticado, esse id virá
+ * dele, junto com userId e role (Fase 3: contexto {accountId, userId, role} + requirePermission).
  */
 @Service
 public class AccountService {
 
   /** Mesmo formato do CHECK da migration V1. Validar aqui dá uma mensagem melhor que a do banco. */
   private static final Pattern SLUG = Pattern.compile("^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$");
+
+  /** Nome da constraint única do slug (criada pelo Postgres em V1: tabela_coluna_key). */
+  private static final String SLUG_CONSTRAINT = "account_slug_key";
 
   private static final int DEFAULT_MAX_EQUIPMENT = 30; // RF-08
   private static final String FIRST_UNIT_NAME = "Matriz"; // RF-09: toda conta nasce com 1 unidade
@@ -38,13 +41,24 @@ public class AccountService {
     this.units = units;
   }
 
+  /** Cria a conta e a primeira unidade, na mesma transação. */
+  public AccountSummary register(String companyName, String slug) {
+    return register(companyName, slug, Function.identity());
+  }
+
   /**
-   * Cria a conta e a primeira unidade, na mesma transação.
+   * Cria a conta e a primeira unidade e, NA MESMA TRANSAÇÃO, executa {@code inSameTransaction}
+   * (por exemplo, criar o primeiro administrador). Se qualquer passo falhar, nada é gravado: não
+   * existe conta "órfã" sem administrador.
    *
    * <p>Como o RLS permite cadastrar sem "bypass"? Geramos o UUID antes e abrimos o contexto JÁ com
    * ele. Assim a política (id = contexto) aceita o insert da própria conta, e nada além dela.
+   *
+   * <p>O trecho recebido roda dentro do contexto desta conta: deve usar repositórios diretamente e
+   * NÃO pode abrir outro AccountScope (a trava de aninhamento o impediria).
    */
-  public AccountSummary register(String companyName, String slug) {
+  public <T> T register(
+      String companyName, String slug, Function<AccountSummary, T> inSameTransaction) {
     if (companyName == null || companyName.isBlank()) {
       throw new IllegalArgumentException("O nome da empresa é obrigatório");
     }
@@ -58,21 +72,23 @@ public class AccountService {
       return scope.call(
           accountId,
           () -> {
-            // saveAndFlush: força o INSERT agora, para uma violação de unicidade estourar
-            // aqui dentro (onde sabemos tratar) e não só no commit.
-            // Obs.: como o id é atribuído por nós, o Spring Data faz um SELECT antes do INSERT
-            // (merge). É inofensivo; podemos otimizar depois, se valer a pena.
+            // saveAndFlush: força o INSERT agora, para uma violação de unicidade estourar aqui
+            // dentro, onde sabemos tratar. (Com id atribuído por nós, o Spring Data faz um SELECT
+            // antes do INSERT; é inofensivo.)
             Account account =
                 accounts.saveAndFlush(
                     new Account(accountId, slug, companyName.trim(), DEFAULT_MAX_EQUIPMENT));
             units.saveAndFlush(new Unit(UUID.randomUUID(), accountId, FIRST_UNIT_NAME, null));
-            return toSummary(account);
+            return inSameTransaction.apply(toSummary(account));
           });
     } catch (DataIntegrityViolationException e) {
       // O índice único do slug vale mesmo para linhas que o RLS esconde de nós.
-      // Ainda não distinguimos qual constraint foi violada: no MVP, o único caminho
-      // realista aqui é o slug duplicado. Se surgirem outros, refinamos.
-      throw new SlugAlreadyTakenException(slug);
+      // Outras violações (ex.: e-mail do administrador) seguem para quem chamou.
+      String detail = e.getMostSpecificCause().getMessage();
+      if (detail != null && detail.contains(SLUG_CONSTRAINT)) {
+        throw new SlugAlreadyTakenException(slug);
+      }
+      throw e;
     }
   }
 

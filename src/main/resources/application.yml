@@ -9,23 +9,55 @@ spring:
     username: ${DB_APP_USER:fleetflow_app}
     password: ${DB_APP_PASSWORD}
 
-  # Conexão das MIGRATIONS: papel dono (fleetflow_owner). O Flyway usa a própria conexão,
-  # separada da aplicação, e é isso que mantém o app sem privilégio de dono.
+  # Conexão das MIGRATIONS: papel dono (fleetflow_owner), separada da aplicação.
   flyway:
     url: ${DB_URL}
     user: ${DB_OWNER_USER:fleetflow_owner}
     password: ${DB_OWNER_PASSWORD}
 
   jpa:
-    # Evita abrir a sessão do Hibernate durante a renderização da view: queries "escondidas"
-    # fora da transação (e fora do contexto da conta) seriam um risco para o RLS.
+    # Evita queries "escondidas" fora da transação (e fora do contexto da conta) na view.
     open-in-view: false
     hibernate:
       # O schema é do Flyway. O Hibernate só confere se as entidades batem com ele.
       ddl-auto: validate
+
+  # Interface só em português do Brasil (ADR-007): textos em messages.properties.
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+
+  # SMTP. Em dev aponta para o Mailpit (profile local); em produção vem do ambiente.
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS:true}
+
+fleetflow:
+  # URL pública usada nos links dos e-mails. Sem barra no final.
+  public-base-url: ${APP_BASE_URL}
+  mail:
+    from: ${MAIL_FROM}
+  signup:
+    max-per-ip: 5      # cadastros por IP, por hora
+    max-per-email: 3   # cadastros/reenvios por e-mail, por hora (evita encher a caixa de alguém)
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+  health:
+    # Uma falha do provedor de e-mail não deve derrubar o health check da aplicação.
+    mail:
+      enabled: false

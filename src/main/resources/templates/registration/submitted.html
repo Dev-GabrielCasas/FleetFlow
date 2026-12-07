@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{registration.submitted.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{registration.submitted.heading}">Verifique seu e-mail</h1>
+  <p th:text="#{registration.submitted.body}">Enviamos uma mensagem.</p>
+  <p class="muted" th:text="#{registration.submitted.hint}">Não chegou?</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

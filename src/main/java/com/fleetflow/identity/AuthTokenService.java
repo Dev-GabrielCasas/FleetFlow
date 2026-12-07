@@ -1,12 +1,9 @@
 package com.fleetflow.identity;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import com.fleetflow.shared.security.Sha256;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -53,7 +50,7 @@ public class AuthTokenService {
         "insert into auth_email_token (id, token_hash, purpose, user_id, account_id, expires_at) "
             + "values (?, ?, ?, ?, ?, now() + make_interval(secs => ?))",
         UUID.randomUUID(),
-        sha256(rawToken),
+        Sha256.hex(rawToken),
         purpose.name(),
         userId,
         accountId,
@@ -78,19 +75,9 @@ public class AuthTokenService {
             (rs, rowNum) ->
                 new TokenOwner(
                     rs.getObject("user_id", UUID.class), rs.getObject("account_id", UUID.class)),
-            sha256(rawToken),
+            Sha256.hex(rawToken),
             purpose.name())
         .stream()
         .findFirst();
-  }
-
-  private static String sha256(String value) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 indisponível", e);
-    }
   }
 }

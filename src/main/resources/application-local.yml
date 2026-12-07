@@ -1,5 +1,5 @@
-# Profile de desenvolvimento local: aponta para o docker-compose.
-# Uso: ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+# Profile de desenvolvimento local: aponta para o docker-compose (Postgres + Mailpit).
+# Uso: ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 # Estas senhas são do container local descartável (ver docker/postgres/init-roles.sql).
 spring:
   datasource:
@@ -8,3 +8,19 @@ spring:
   flyway:
     url: jdbc:postgresql://localhost:5432/fleetflow
     password: owner_dev_only
+  thymeleaf:
+    cache: false
+  mail:
+    host: localhost
+    port: 1025            # SMTP do Mailpit
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+fleetflow:
+  public-base-url: http://localhost:8080
+  mail:
+    from: FleetFlow <nao-responda@fleetflow.local>

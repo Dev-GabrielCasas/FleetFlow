@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{legal.privacy.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{legal.privacy.title}">Política de Privacidade</h1>
+  <p class="info" th:text="#{legal.draft(${version})}">Rascunho</p>
+  <p th:text="#{legal.privacy.p1}">p1</p>
+  <p th:text="#{legal.privacy.p2}">p2</p>
+  <p th:text="#{legal.privacy.p3}">p3</p>
+  <p th:text="#{legal.privacy.p4}">p4</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{registration.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{registration.heading}">Crie a conta da sua empresa</h1>
+  <p class="muted" th:text="#{registration.intro}">Introdução</p>
+
+  <form th:action="@{/cadastro}" th:object="${form}" method="post">
+    <div class="field">
+      <label for="companyName" th:text="#{registration.company.label}">Nome da empresa</label>
+      <input id="companyName" type="text" th:field="*{companyName}" maxlength="120" required
+             autocomplete="organization" th:attr="aria-invalid=${#fields.hasErrors('companyName')}">
+      <p class="error" role="alert" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}">erro</p>
+    </div>
+
+    <div class="field">
+      <label for="adminName" th:text="#{registration.name.label}">Seu nome</label>
+      <input id="adminName" type="text" th:field="*{adminName}" maxlength="120" required
+             autocomplete="name" th:attr="aria-invalid=${#fields.hasErrors('adminName')}">
+      <p class="error" role="alert" th:if="${#fields.hasErrors('adminName')}" th:errors="*{adminName}">erro</p>
+    </div>
+
+    <div class="field">
+      <label for="email" th:text="#{registration.email.label}">E-mail</label>
+      <input id="email" type="email" th:field="*{email}" maxlength="254" required
+             autocomplete="email" inputmode="email" th:attr="aria-invalid=${#fields.hasErrors('email')}">
+      <p class="muted" th:text="#{registration.email.hint}">dica</p>
+      <p class="error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">erro</p>
+    </div>
+
+    <div class="field">
+      <label for="password" th:text="#{registration.password.label}">Senha</label>
+      <input id="password" type="password" th:field="*{password}" minlength="10" maxlength="128" required
+             autocomplete="new-password" th:attr="aria-invalid=${#fields.hasErrors('password')}">
+      <p class="muted" th:text="#{registration.password.hint}">dica</p>
+      <p class="error" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">erro</p>
+    </div>
+
+    <div class="field">
+      <label for="passwordConfirm" th:text="#{registration.passwordConfirm.label}">Repita a senha</label>
+      <input id="passwordConfirm" type="password" th:field="*{passwordConfirm}" maxlength="128" required
+             autocomplete="new-password" th:attr="aria-invalid=${#fields.hasErrors('passwordConfirm')}">
+      <p class="error" role="alert" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}">erro</p>
+    </div>
+
+    <div class="field">
+      <div class="checkbox">
+        <input id="acceptTerms" type="checkbox" th:field="*{acceptTerms}">
+        <label for="acceptTerms">
+          <span th:text="#{registration.terms.pre}">Li e aceito os</span>
+          <a th:href="@{/termos}" target="_blank" rel="noopener" th:text="#{legal.terms.link}">Termos de Serviço</a>
+          <span th:text="#{registration.terms.and}">e a</span>
+          <a th:href="@{/privacidade}" target="_blank" rel="noopener" th:text="#{legal.privacy.link}">Política de Privacidade</a>.
+        </label>
+      </div>
+      <p class="error" role="alert" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}">erro</p>
+    </div>
+
+    <button class="button" type="submit" th:text="#{registration.submit}">Criar conta</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
