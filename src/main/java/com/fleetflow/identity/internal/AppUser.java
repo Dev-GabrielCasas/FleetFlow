@@ -105,8 +105,20 @@ public class AppUser {
   }
 
   /** Operador: entra por usuário@slug e nasce com senha provisória (troca obrigatória). */
-  public static AppUser operator(UUID accountId, String username, String passwordHash) {
-    return new AppUser(accountId, Role.OPERATOR, null, username, passwordHash, true);
+  public static AppUser operator(
+      UUID accountId, String username, String fullName, String passwordHash) {
+    AppUser operator = new AppUser(accountId, Role.OPERATOR, null, username, passwordHash, true);
+    operator.fullName = fullName;
+    return operator;
+  }
+
+  /** Desativa o acesso. O histórico do usuário é preservado (nada é apagado). */
+  public void deactivate() {
+    this.active = false;
+  }
+
+  public void activate() {
+    this.active = true;
   }
 
   /** Troca a senha. A troca encerra a obrigação de trocar a senha provisória. */

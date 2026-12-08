@@ -3,6 +3,8 @@ package com.fleetflow.identity.internal.web;
 import com.fleetflow.identity.AccessControl;
 import com.fleetflow.identity.CurrentUser;
 import com.fleetflow.identity.MfaService;
+import com.fleetflow.identity.Permission;
+import com.fleetflow.identity.Permissions;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +29,8 @@ class HomeController {
     // A rota já exige login (SecurityConfig); orElseThrow só protege contra configuração errada.
     CurrentUser user = accessControl.current().orElseThrow();
     model.addAttribute("roleKey", "role." + user.role().name());
+    model.addAttribute(
+        "canManageUsers", Permissions.allows(user.role(), Permission.USER_MANAGE));
     model.addAttribute("mfaEnabled", mfa.isEnabled(user.accountId(), user.userId()));
     return "home/index";
   }

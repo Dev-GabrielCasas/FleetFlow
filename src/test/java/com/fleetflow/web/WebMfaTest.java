@@ -39,7 +39,8 @@ import org.springframework.boot.test.context.SpringBootTest;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
       "fleetflow.login.max-failures-per-ip=10000",
-      "fleetflow.reset.max-per-ip=10000"
+      "fleetflow.reset.max-per-ip=10000",
+      "fleetflow.mfa.enforce-for-managers=true"
     })
 class WebMfaTest extends IdentityTestSupport {
 
