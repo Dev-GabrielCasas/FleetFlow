@@ -90,4 +90,22 @@ class AccessControlTest {
     assertThatThrownBy(() -> accessControl.requirePermission(Permission.USER_MANAGE))
         .isInstanceOf(AccessDeniedException.class);
   }
+
+  @Test
+  @DisplayName("requireAnyPermission aceita quem tem UMA das permissões e nega quem não tem nenhuma")
+  void anyPermission() {
+    loginAs(Role.OPERATOR, UUID.randomUUID());
+    assertThat(
+            accessControl
+                .requireAnyPermission(Permission.FLEET_MANAGE, Permission.PRODUCTION_LOG_CREATE)
+                .role())
+        .isEqualTo(Role.OPERATOR);
+    assertThatThrownBy(
+            () -> accessControl.requireAnyPermission(Permission.FLEET_MANAGE, Permission.USER_MANAGE))
+        .isInstanceOf(AccessDeniedException.class);
+
+    SecurityContextHolder.clearContext();
+    assertThatThrownBy(() -> accessControl.requireAnyPermission(Permission.FLEET_MANAGE))
+        .isInstanceOf(AccessDeniedException.class);
+  }
 }

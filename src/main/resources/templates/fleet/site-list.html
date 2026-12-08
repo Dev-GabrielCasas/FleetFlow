@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{fleet.site.title})}"></head>
+<body>
+<main class="card wide">
+  <h1 th:text="#{fleet.site.heading}">Obras</h1>
+  <p class="info" role="status" th:if="${okKey != null}" th:text="#{${okKey}}">Feito.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <p><a class="button" th:href="@{/app/obras/nova}" th:text="#{fleet.site.new}">Nova obra</a></p>
+  <p class="muted" th:if="${#lists.isEmpty(items)}" th:text="#{fleet.site.empty}">Nenhuma obra.</p>
+
+  <ul class="people">
+    <li class="person" th:each="s : ${items}" th:classappend="${!s.active} ? 'inactive'">
+      <div class="person-head">
+        <strong th:text="${s.name}">Loteamento Dubai</strong>
+        <span class="badge off" th:unless="${s.active}" th:text="#{fleet.inactive}">Inativa</span>
+      </div>
+      <div class="actions">
+        <a th:href="@{/app/obras/{id}/editar(id=${s.id})}" th:text="#{fleet.edit}">Editar</a>
+        <details th:if="${s.active}">
+          <summary th:text="#{fleet.deactivate}">Desativar</summary>
+          <form th:action="@{/app/obras/{id}/desativar(id=${s.id})}" method="post">
+            <p class="muted" th:text="#{fleet.site.deactivate.confirm}">Confirma?</p>
+            <button class="button danger" type="submit" th:text="#{fleet.confirm}">Confirmar</button>
+          </form>
+        </details>
+        <form th:unless="${s.active}" th:action="@{/app/obras/{id}/ativar(id=${s.id})}" method="post">
+          <button class="button" type="submit" th:text="#{fleet.activate}">Reativar</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+  <p><a th:href="@{/app}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{fleet.site.form.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="${editing} ? #{fleet.site.edit} : #{fleet.site.new}">Obra</h1>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <form th:action="@{${action}}" method="post">
+    <div class="field">
+      <label for="name" th:text="#{fleet.site.name}">Nome da obra</label>
+      <input id="name" name="name" type="text" maxlength="80" required autocomplete="off" th:value="${name}">
+      <p class="muted" th:text="#{fleet.site.name.hint}">Ex.: Loteamento Dubai</p>
+    </div>
+    <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
+  </form>
+  <p><a th:href="@{/app/obras}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
