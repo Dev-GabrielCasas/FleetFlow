@@ -10,6 +10,7 @@
   <p th:unless="${mfaEnabled}"><a th:href="@{/conta/mfa/configurar}" th:text="#{home.mfa.enable}">Ativar verificação em duas etapas</a></p>
   <p th:if="${canManageFleet}"><a th:href="@{/app/equipamentos}" th:text="#{home.equipment}">Equipamentos</a></p>
   <p th:if="${canManageFleet}"><a th:href="@{/app/obras}" th:text="#{home.sites}">Obras</a></p>
+  <p th:if="${canManageCompanies}"><a th:href="@{/app/empresas}" th:text="#{home.companies}">Empresas</a></p>
   <p th:if="${canManageUsers}"><a th:href="@{/app/usuarios}" th:text="#{home.users}">Equipe</a></p>
   <p><a th:href="@{/conta/senha}" th:text="#{home.password}">Trocar senha</a></p>
   <form th:action="@{/logout}" method="post">

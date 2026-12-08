@@ -19,12 +19,13 @@ public interface EquipmentRepository extends JpaRepository<Equipment, UUID> {
 
   /** {@code pattern} já vem em minúsculas e com % nas pontas (sem % ou _ do usuário). */
   @Query(
-      "select e from Equipment e where e.status in :statuses and ("
+      "select e from Equipment e where e.status in :statuses and e.unitId in :unitIds and ("
           + "lower(e.code) like :pattern or lower(coalesce(e.brand, '')) like :pattern "
           + "or lower(coalesce(e.model, '')) like :pattern or lower(coalesce(e.plate, '')) like :pattern "
           + "or lower(coalesce(e.serialNumber, '')) like :pattern)")
   Page<Equipment> search(
       @Param("pattern") String pattern,
       @Param("statuses") Collection<EquipmentStatus> statuses,
+      @Param("unitIds") Collection<UUID> unitIds,
       Pageable pageable);
 }

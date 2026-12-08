@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{company.title})}"></head>
+<body>
+<main class="card wide">
+  <h1 th:text="#{company.heading}">Empresas do grupo</h1>
+  <p class="muted" th:text="#{company.intro}">Cada máquina ou veículo pertence a uma destas empresas.</p>
+  <p class="info" role="status" th:if="${okKey != null}" th:text="#{${okKey}}">Feito.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <p><a class="button" th:href="@{/app/empresas/nova}" th:text="#{company.new}">Nova empresa</a></p>
+
+  <ul class="people">
+    <li class="person" th:each="c : ${rows}">
+      <div class="person-head">
+        <strong th:text="${c.name}">Irineu Imóveis</strong>
+      </div>
+      <div class="muted" th:if="${!#strings.isEmpty(c.cnpj)}" th:text="#{company.cnpj} + ': ' + ${c.cnpj}">CNPJ</div>
+      <div class="actions">
+        <a th:href="@{/app/empresas/{id}/editar(id=${c.id})}" th:text="#{fleet.edit}">Editar</a>
+      </div>
+    </li>
+  </ul>
+  <p><a th:href="@{/app}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

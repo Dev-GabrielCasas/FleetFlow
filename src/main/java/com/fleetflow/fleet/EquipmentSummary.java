@@ -3,7 +3,7 @@ package com.fleetflow.fleet;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** Visão pública de um ativo. */
+/** Visão pública de um ativo. {@code companyName} é o nome da empresa dona (unidade). */
 public record EquipmentSummary(
     UUID id,
     String code,
@@ -16,4 +16,6 @@ public record EquipmentSummary(
     MeterUnit meterUnit,
     BigDecimal meterReading,
     EquipmentStatus status,
-    boolean active) {}
+    boolean active,
+    UUID unitId,
+    String companyName) {}

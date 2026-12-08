@@ -12,6 +12,11 @@
   <form class="filters" th:action="@{/app/equipamentos}" method="get">
     <input type="search" name="q" th:value="${q}" maxlength="60" th:placeholder="#{fleet.search.placeholder}"
            th:aria-label="#{fleet.search.label}">
+    <select name="unitId" th:if="${#lists.size(companies) > 1}" th:aria-label="#{fleet.equipment.company}">
+      <option value="" th:text="#{fleet.company.all}">Todas as empresas</option>
+      <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}"
+              th:selected="${unitId != null and unitId == c.id}">Empresa</option>
+    </select>
     <select name="status" th:aria-label="#{fleet.equipment.status}">
       <option value="" th:text="#{fleet.status.all}">Todas</option>
       <option th:each="s : ${statuses}" th:value="${s}" th:text="#{${'fleet.status.' + s}}"
@@ -37,6 +42,8 @@
               th:if="${e.modelYear != null}" th:text="' · ' + ${e.modelYear}">2020</span><span
               th:if="${e.plate != null}" th:text="' · ' + #{fleet.equipment.plate} + ' ' + ${e.plate}">Placa</span>
       </div>
+      <div class="muted" th:if="${#lists.size(companies) > 1}"
+           th:text="#{fleet.equipment.company} + ': ' + ${e.companyName}">Empresa</div>
       <div class="muted" th:if="${e.serialNumber != null}"
            th:text="#{fleet.equipment.serial} + ': ' + ${e.serialNumber}">Série</div>
       <div class="muted"
@@ -70,10 +77,10 @@
   </ul>
 
   <nav class="pager" th:if="${result.totalPages > 1}" th:aria-label="#{fleet.pager}">
-    <a th:if="${result.hasPrevious()}" th:href="@{/app/equipamentos(q=${q},status=${status},page=${result.page - 1})}"
+    <a th:if="${result.hasPrevious()}" th:href="@{/app/equipamentos(q=${q},status=${status},unitId=${unitId},page=${result.page - 1})}"
        th:text="#{fleet.pager.previous}">Anterior</a>
     <span class="muted" th:text="#{fleet.pager.of(${result.page + 1}, ${result.totalPages})}">1 de 2</span>
-    <a th:if="${result.hasNext()}" th:href="@{/app/equipamentos(q=${q},status=${status},page=${result.page + 1})}"
+    <a th:if="${result.hasNext()}" th:href="@{/app/equipamentos(q=${q},status=${status},unitId=${unitId},page=${result.page + 1})}"
        th:text="#{fleet.pager.next}">Próxima</a>
   </nav>
   <p class="muted" th:text="#{fleet.total(${result.totalItems})}">N itens</p>

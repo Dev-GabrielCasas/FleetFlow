@@ -24,7 +24,7 @@ public class Equipment {
   @Column(name = "account_id", nullable = false, updatable = false)
   private UUID accountId;
 
-  @Column(name = "unit_id", nullable = false, updatable = false)
+  @Column(name = "unit_id", nullable = false)
   private UUID unitId;
 
   @Column(nullable = false)
@@ -88,6 +88,9 @@ public class Equipment {
     this.serialNumber = data.serialNumber();
     this.meterUnit = data.meterUnit();
     this.meterReading = data.meterReading();
+    if (data.unitId() != null) {
+      this.unitId = data.unitId();
+    }
   }
 
   public void setMeterReading(BigDecimal meterReading) {
@@ -104,6 +107,10 @@ public class Equipment {
 
   public UUID getId() {
     return id;
+  }
+
+  public UUID getUnitId() {
+    return unitId;
   }
 
   public String getCode() {

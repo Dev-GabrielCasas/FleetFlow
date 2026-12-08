@@ -37,6 +37,12 @@ public class Unit {
     this.createdAt = Instant.now();
   }
 
+  /** Os dados já chegam validados e normalizados pelo AccountService. */
+  public void update(String name, String cnpj) {
+    this.name = name;
+    this.cnpj = cnpj;
+  }
+
   public UUID getId() {
     return id;
   }

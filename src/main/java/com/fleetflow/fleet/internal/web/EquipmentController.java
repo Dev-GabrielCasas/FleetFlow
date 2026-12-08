@@ -1,5 +1,6 @@
 package com.fleetflow.fleet.internal.web;
 
+import com.fleetflow.fleet.CompanyService;
 import com.fleetflow.fleet.EquipmentStatus;
 import com.fleetflow.fleet.EquipmentType;
 import com.fleetflow.fleet.FleetException;
@@ -23,20 +24,25 @@ class EquipmentController {
   private static final String FORM = "fleet/equipment-form";
 
   private final FleetService fleet;
+  private final CompanyService companies;
 
-  EquipmentController(FleetService fleet) {
+  EquipmentController(FleetService fleet, CompanyService companies) {
     this.fleet = fleet;
+    this.companies = companies;
   }
 
   @GetMapping("/app/equipamentos")
   String list(
       @RequestParam(defaultValue = "") String q,
       @RequestParam(required = false) EquipmentStatus status,
+      @RequestParam(required = false) UUID unitId,
       @RequestParam(defaultValue = "0") int page,
       Model model) {
-    model.addAttribute("result", fleet.listEquipment(q, status, page));
+    model.addAttribute("result", fleet.listEquipment(q, status, unitId, page));
     model.addAttribute("q", q);
     model.addAttribute("status", status);
+    model.addAttribute("unitId", unitId);
+    model.addAttribute("companies", companies.list());
     model.addAttribute("statuses", EquipmentStatus.values());
     return "fleet/equipment-list";
   }
@@ -114,16 +120,17 @@ class EquipmentController {
     return LIST;
   }
 
-  private static String form(Model model, String action, EquipmentForm form, boolean editing) {
+  private String form(Model model, String action, EquipmentForm form, boolean editing) {
     model.addAttribute("form", form);
     model.addAttribute("action", action);
     model.addAttribute("editing", editing);
     model.addAttribute("types", EquipmentType.values());
     model.addAttribute("units", MeterUnit.values());
+    model.addAttribute("companies", companies.list());
     return FORM;
   }
 
-  private static String formError(
+  private String formError(
       Model model, String action, EquipmentForm form, boolean editing, FleetException e) {
     model.addAttribute("errorKey", "fleet.error." + e.code());
     return form(model, action, form, editing);
@@ -139,11 +146,12 @@ class EquipmentController {
       String plate,
       String serialNumber,
       MeterUnit meterUnit,
-      String meterReading) {
+      String meterReading,
+      UUID unitId) {
 
     EquipmentForm toForm() {
       return new EquipmentForm(
-          code, type, brand, model, modelYear, plate, serialNumber, meterUnit, meterReading);
+          code, type, brand, model, modelYear, plate, serialNumber, meterUnit, meterReading, unitId);
     }
   }
 }
