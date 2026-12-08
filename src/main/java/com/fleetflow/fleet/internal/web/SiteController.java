@@ -2,7 +2,7 @@ package com.fleetflow.fleet.internal.web;
 
 import com.fleetflow.fleet.FleetException;
 import com.fleetflow.fleet.FleetService;
-import com.fleetflow.fleet.SiteSummary;
+import com.fleetflow.fleet.SiteData;
 import java.util.UUID;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,37 +26,50 @@ class SiteController {
   }
 
   @GetMapping("/app/obras")
-  String list(Model model) {
-    model.addAttribute("items", fleet.listSites());
+  String list(
+      @RequestParam(defaultValue = "") String q,
+      @RequestParam(defaultValue = "0") int page,
+      Model model) {
+    model.addAttribute("result", fleet.listSites(q, page));
+    model.addAttribute("q", q);
     return "fleet/site-list";
   }
 
   @GetMapping("/app/obras/nova")
   String newForm(Model model) {
-    fleet.listSites(); // barra quem não tem permissão antes de mostrar o formulário
-    model.addAttribute("action", "/app/obras");
-    return FORM;
+    fleet.listSites("", 0); // barra quem não tem permissão antes de mostrar o formulário
+    return form(model, "/app/obras", new SiteData("", "", ""), false);
   }
 
   @PostMapping("/app/obras")
-  String create(@RequestParam String name, RedirectAttributes flash, Model model) {
+  String create(
+      @RequestParam String name,
+      @RequestParam(defaultValue = "") String client,
+      @RequestParam(defaultValue = "") String address,
+      RedirectAttributes flash,
+      Model model) {
+    SiteData data = new SiteData(name, client, address);
     try {
-      fleet.createSite(name);
+      fleet.createSite(data);
       flash.addFlashAttribute("okKey", "fleet.site.ok.created");
       return LIST;
     } catch (FleetException e) {
-      return formError(model, "/app/obras", e, name, false);
+      return formError(model, "/app/obras", data, false, e);
     }
   }
 
   @GetMapping("/app/obras/{id}/editar")
   String editForm(@PathVariable UUID id, Model model, RedirectAttributes flash) {
     try {
-      SiteSummary site = fleet.getSite(id);
-      model.addAttribute("action", "/app/obras/" + id);
-      model.addAttribute("name", site.name());
-      model.addAttribute("editing", true);
-      return FORM;
+      var site = fleet.getSite(id);
+      return form(
+          model,
+          "/app/obras/" + id,
+          new SiteData(
+              site.name(),
+              site.client() == null ? "" : site.client(),
+              site.address() == null ? "" : site.address()),
+          true);
     } catch (FleetException e) {
       flash.addFlashAttribute("errorKey", "fleet.error." + e.code());
       return LIST;
@@ -64,25 +77,31 @@ class SiteController {
   }
 
   @PostMapping("/app/obras/{id}")
-  String rename(
-      @PathVariable UUID id, @RequestParam String name, RedirectAttributes flash, Model model) {
+  String update(
+      @PathVariable UUID id,
+      @RequestParam String name,
+      @RequestParam(defaultValue = "") String client,
+      @RequestParam(defaultValue = "") String address,
+      RedirectAttributes flash,
+      Model model) {
+    SiteData data = new SiteData(name, client, address);
     try {
-      fleet.renameSite(id, name);
+      fleet.updateSite(id, data);
       flash.addFlashAttribute("okKey", "fleet.site.ok.updated");
       return LIST;
     } catch (FleetException e) {
-      return formError(model, "/app/obras/" + id, e, name, true);
+      return formError(model, "/app/obras/" + id, data, true, e);
     }
   }
 
-  @PostMapping("/app/obras/{id}/desativar")
-  String deactivate(@PathVariable UUID id, RedirectAttributes flash) {
-    return toggle(id, false, "fleet.site.ok.deactivated", flash);
+  @PostMapping("/app/obras/{id}/concluir")
+  String complete(@PathVariable UUID id, RedirectAttributes flash) {
+    return toggle(id, false, "fleet.site.ok.completed", flash);
   }
 
-  @PostMapping("/app/obras/{id}/ativar")
-  String activate(@PathVariable UUID id, RedirectAttributes flash) {
-    return toggle(id, true, "fleet.site.ok.activated", flash);
+  @PostMapping("/app/obras/{id}/reabrir")
+  String reopen(@PathVariable UUID id, RedirectAttributes flash) {
+    return toggle(id, true, "fleet.site.ok.reopened", flash);
   }
 
   private String toggle(UUID id, boolean active, String okKey, RedirectAttributes flash) {
@@ -95,12 +114,16 @@ class SiteController {
     return LIST;
   }
 
-  private static String formError(
-      Model model, String action, FleetException e, String name, boolean editing) {
-    model.addAttribute("errorKey", "fleet.error." + e.code());
+  private static String form(Model model, String action, SiteData data, boolean editing) {
+    model.addAttribute("data", data);
     model.addAttribute("action", action);
-    model.addAttribute("name", name);
     model.addAttribute("editing", editing);
     return FORM;
+  }
+
+  private static String formError(
+      Model model, String action, SiteData data, boolean editing, FleetException e) {
+    model.addAttribute("errorKey", "fleet.error." + e.code());
+    return form(model, action, data, editing);
   }
 }

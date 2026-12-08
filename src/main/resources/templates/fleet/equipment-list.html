@@ -3,26 +3,58 @@
 <head th:replace="~{fragments/layout :: head(#{fleet.equipment.title})}"></head>
 <body>
 <main class="card wide">
-  <h1 th:text="#{fleet.equipment.heading}">Equipamentos</h1>
+  <h1 th:text="#{fleet.equipment.heading}">Inventário</h1>
   <p class="info" role="status" th:if="${okKey != null}" th:text="#{${okKey}}">Feito.</p>
   <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
 
-  <p><a class="button" th:href="@{/app/equipamentos/novo}" th:text="#{fleet.equipment.new}">Novo equipamento</a></p>
-  <p class="muted" th:if="${#lists.isEmpty(items)}" th:text="#{fleet.equipment.empty}">Nenhum equipamento.</p>
+  <p><a class="button" th:href="@{/app/equipamentos/novo}" th:text="#{fleet.equipment.new}">Novo ativo</a></p>
+
+  <form class="filters" th:action="@{/app/equipamentos}" method="get">
+    <input type="search" name="q" th:value="${q}" maxlength="60" th:placeholder="#{fleet.search.placeholder}"
+           th:aria-label="#{fleet.search.label}">
+    <select name="status" th:aria-label="#{fleet.equipment.status}">
+      <option value="" th:text="#{fleet.status.all}">Todas</option>
+      <option th:each="s : ${statuses}" th:value="${s}" th:text="#{${'fleet.status.' + s}}"
+              th:selected="${status != null and status == s}">Situação</option>
+    </select>
+    <button class="button" type="submit" th:text="#{fleet.search.submit}">Buscar</button>
+  </form>
+
+  <p class="muted" th:if="${#lists.isEmpty(result.items)}" th:text="#{fleet.equipment.empty}">Nenhum ativo.</p>
 
   <ul class="people">
-    <li class="person" th:each="e : ${items}" th:classappend="${!e.active} ? 'inactive'">
+    <li class="person" th:each="e : ${result.items}" th:classappend="${!e.active} ? 'inactive'">
       <div class="person-head">
         <strong th:text="${e.code}">D4 01</strong>
         <span class="badge" th:text="#{${'fleet.type.' + e.type}}">Tipo</span>
+        <span class="badge" th:classappend="${e.status.name() == 'IN_MAINTENANCE'} ? 'off'"
+              th:text="#{${'fleet.status.' + e.status}}">Disponível</span>
         <span class="badge off" th:unless="${e.active}" th:text="#{fleet.inactive}">Inativo</span>
       </div>
       <div class="muted">
-        <span th:if="${e.model != null}" th:text="${e.model} + ' · '">Modelo · </span>
-        <span th:text="#{fleet.equipment.hourmeter.value(${e.hourMeter})}">1234,5 h</span>
+        <span th:if="${e.brand != null}" th:text="${e.brand} + ' '">Marca</span><span
+              th:if="${e.model != null}" th:text="${e.model}">Modelo</span><span
+              th:if="${e.modelYear != null}" th:text="' · ' + ${e.modelYear}">2020</span><span
+              th:if="${e.plate != null}" th:text="' · ' + #{fleet.equipment.plate} + ' ' + ${e.plate}">Placa</span>
       </div>
+      <div class="muted" th:if="${e.serialNumber != null}"
+           th:text="#{fleet.equipment.serial} + ': ' + ${e.serialNumber}">Série</div>
+      <div class="muted"
+           th:text="#{fleet.equipment.reading} + ': ' + ${#numbers.formatDecimal(e.meterReading, 1, 'POINT', 1, 'COMMA')} + ' ' + #{${'fleet.unit.short.' + e.meterUnit}}">Leitura</div>
       <div class="actions">
         <a th:href="@{/app/equipamentos/{id}/editar(id=${e.id})}" th:text="#{fleet.edit}">Editar</a>
+        <details>
+          <summary th:text="#{fleet.equipment.reading.update}">Atualizar leitura</summary>
+          <form th:action="@{/app/equipamentos/{id}/leitura(id=${e.id})}" method="post">
+            <div class="field">
+              <label th:for="${'reading-' + e.id}" th:text="#{fleet.equipment.reading.new}">Nova leitura</label>
+              <input th:id="${'reading-' + e.id}" name="meterReading" type="text" inputmode="decimal" required
+                     th:value="${e.meterReading}">
+              <p class="muted" th:text="#{fleet.equipment.reading.hint}">Não pode ser menor que a atual.</p>
+            </div>
+            <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
+          </form>
+        </details>
         <details th:if="${e.active}">
           <summary th:text="#{fleet.deactivate}">Desativar</summary>
           <form th:action="@{/app/equipamentos/{id}/desativar(id=${e.id})}" method="post">
@@ -36,6 +68,15 @@
       </div>
     </li>
   </ul>
+
+  <nav class="pager" th:if="${result.totalPages > 1}" th:aria-label="#{fleet.pager}">
+    <a th:if="${result.hasPrevious()}" th:href="@{/app/equipamentos(q=${q},status=${status},page=${result.page - 1})}"
+       th:text="#{fleet.pager.previous}">Anterior</a>
+    <span class="muted" th:text="#{fleet.pager.of(${result.page + 1}, ${result.totalPages})}">1 de 2</span>
+    <a th:if="${result.hasNext()}" th:href="@{/app/equipamentos(q=${q},status=${status},page=${result.page + 1})}"
+       th:text="#{fleet.pager.next}">Próxima</a>
+  </nav>
+  <p class="muted" th:text="#{fleet.total(${result.totalItems})}">N itens</p>
   <p><a th:href="@{/app}" th:text="#{fleet.back}">Voltar</a></p>
 </main>
 <div th:replace="~{fragments/layout :: footer}"></div>

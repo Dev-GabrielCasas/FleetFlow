@@ -8,8 +8,16 @@
   <form th:action="@{${action}}" method="post">
     <div class="field">
       <label for="name" th:text="#{fleet.site.name}">Nome da obra</label>
-      <input id="name" name="name" type="text" maxlength="80" required autocomplete="off" th:value="${name}">
+      <input id="name" name="name" type="text" maxlength="80" required autocomplete="off" th:value="${data.name}">
       <p class="muted" th:text="#{fleet.site.name.hint}">Ex.: Loteamento Dubai</p>
+    </div>
+    <div class="field">
+      <label for="client" th:text="#{fleet.site.client.label}">Cliente (opcional)</label>
+      <input id="client" name="client" type="text" maxlength="80" autocomplete="off" th:value="${data.client}">
+    </div>
+    <div class="field">
+      <label for="address" th:text="#{fleet.site.address}">Endereço (opcional)</label>
+      <input id="address" name="address" type="text" maxlength="160" autocomplete="off" th:value="${data.address}">
     </div>
     <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
   </form>
