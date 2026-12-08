@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{home.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{home.heading}">Bem-vindo</h1>
+  <p th:text="#{home.role(#{${roleKey}})}">Perfil</p>
+  <p class="muted" th:text="#{home.soon}">Em construção.</p>
+  <p><a th:href="@{/conta/senha}" th:text="#{home.password}">Trocar senha</a></p>
+  <form th:action="@{/logout}" method="post">
+    <button class="button" type="submit" th:text="#{home.logout}">Sair</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

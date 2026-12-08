@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{error.403.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{error.403.heading}">Acesso negado</h1>
+  <p th:text="#{error.403.body}">Você não tem permissão.</p>
+  <a class="button" th:href="@{/app}" th:text="#{error.back}">Voltar</a>
+</main>
+</body>
+</html>

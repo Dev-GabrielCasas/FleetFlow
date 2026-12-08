@@ -33,12 +33,20 @@ public class IdentityService {
   private final PasswordHasher hasher;
   private final LoginLookup loginLookup;
 
+  /**
+   * Hash de uma senha que ninguém conhece. Usado quando o login não existe: conferimos a senha
+   * digitada contra ele para gastar o mesmo tempo de CPU de um login real. Sem isso, "usuário
+   * inexistente" responderia mais rápido que "senha errada" e revelaria quais logins existem.
+   */
+  private final String dummyHash;
+
   public IdentityService(
       AccountScope scope, AppUserRepository users, PasswordHasher hasher, LoginLookup loginLookup) {
     this.scope = scope;
     this.users = users;
     this.hasher = hasher;
     this.loginLookup = loginLookup;
+    this.dummyHash = hasher.hash(UUID.randomUUID().toString());
   }
 
   /** Cria administrador ou gestor. O e-mail fica pendente até ser confirmado. */
@@ -86,6 +94,49 @@ public class IdentityService {
       return loginLookup.byEmail(normalized);
     }
     return loginLookup.byUsername(normalized.substring(0, at), domain);
+  }
+
+  /**
+   * Confere login + senha. Devolve o candidato SOMENTE se o login existe e a senha confere; quem
+   * chama ainda decide o que fazer com conta inativa ou e-mail não confirmado. O tempo de resposta
+   * é parecido nos dois casos de falha (login inexistente e senha errada).
+   */
+  public Optional<LoginCandidate> authenticate(String login, String rawPassword) {
+    Optional<LoginCandidate> candidate = findForLogin(login);
+    String hash = candidate.map(LoginCandidate::passwordHash).orElse(dummyHash);
+    boolean matches = passwordMatches(rawPassword, hash);
+    return matches ? candidate : Optional.empty();
+  }
+
+  /**
+   * Troca a senha de um usuário que conhece a senha atual (inclusive a provisória do operador).
+   *
+   * @throws InvalidCurrentPasswordException se a senha atual não confere
+   * @throws WeakPasswordException se a nova senha não atende a política
+   */
+  public void changePassword(
+      UUID accountId, UUID userId, String currentPassword, String newPassword) {
+    // 1) Lê o que precisamos numa transação curta, com o contexto da conta.
+    String[] current =
+        scope.call(
+            accountId,
+            () ->
+                users
+                    .findById(userId)
+                    .map(u -> new String[] {u.getPasswordHash(), u.getEmail(), u.getUsername()})
+                    .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado")));
+    String currentHash = current[0];
+    // 2) Hash é CPU pesada: fora de qualquer transação.
+    if (!passwordMatches(currentPassword, currentHash)) {
+      throw new InvalidCurrentPasswordException();
+    }
+    PasswordPolicy.validate(newPassword, current[1], current[2]);
+    if (passwordMatches(newPassword, currentHash)) {
+      throw new WeakPasswordException("A nova senha deve ser diferente da atual");
+    }
+    String newHash = hasher.hash(newPassword);
+    // 3) Grava (dirty checking, como em markEmailVerified).
+    scope.run(accountId, () -> users.findById(userId).orElseThrow().changePassword(newHash));
   }
 
   public boolean passwordMatches(String rawPassword, String passwordHash) {

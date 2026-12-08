@@ -9,7 +9,7 @@
     <p th:text="#{confirmed.slug(${slug})}">Código da empresa</p>
   </div>
   <p th:text="#{confirmed.slug.hint(${slug})}">Operadores entram com usuário@código.</p>
-  <p class="muted" th:text="#{confirmed.soon}">A tela de entrada chega na próxima etapa.</p>
+  <a class="button" th:href="@{/login}" th:text="#{confirmed.login}">Entrar</a>
 </main>
 <div th:replace="~{fragments/layout :: footer}"></div>
 </body>

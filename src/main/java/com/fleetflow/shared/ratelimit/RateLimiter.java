@@ -53,11 +53,40 @@ public class RateLimiter {
    * @return true se esta tentativa está dentro do limite; false se o limite já foi excedido
    */
   public boolean tryAcquire(String bucket, int maxAttempts, Duration window) {
+    return increment(bucket, window) <= maxAttempts;
+  }
+
+  /**
+   * Registra uma FALHA (ex.: senha errada) sem decidir nada. Par de {@link #isBlocked}: o login
+   * consulta isBlocked antes de conferir a senha e só conta as falhas de verdade, para que
+   * acertar a senha não consuma o limite.
+   */
+  public void recordFailure(String bucket, Duration window) {
+    increment(bucket, window);
+  }
+
+  /**
+   * Diz se o limite já foi atingido, SEM contar uma tentativa nova. A janela começa na primeira
+   * falha, então o bloqueio dura até o fim dela.
+   */
+  public boolean isBlocked(String bucket, int maxAttempts, Duration window) {
+    Integer attempts =
+        jdbc.queryForObject(
+            "select coalesce(max(attempts), 0) from auth_rate_limit "
+                + "where bucket = ? and window_start > now() - make_interval(secs => ?)",
+            Integer.class,
+            bucket,
+            window.toMillis() / 1000.0);
+    return attempts != null && attempts >= maxAttempts;
+  }
+
+  private int increment(String bucket, Duration window) {
     double seconds = window.toMillis() / 1000.0;
     Integer attempts =
         newTransaction.execute(
             status -> jdbc.queryForObject(UPSERT, Integer.class, bucket, seconds, seconds));
-    return attempts != null && attempts <= maxAttempts;
+    // Se por algum motivo não houver resposta, tratamos como "estourou": falha fechada.
+    return attempts == null ? Integer.MAX_VALUE : attempts;
   }
 
   /** Zera o contador (ex.: depois de um login bem-sucedido). */

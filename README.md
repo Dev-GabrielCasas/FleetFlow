@@ -14,14 +14,15 @@ docker compose up -d     # Postgres (5432) e Mailpit (SMTP 1025, interface 8025)
 ./mvnw verify            # compila e roda os testes (o Testcontainers sobe um Postgres próprio)
 ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
-- Aplicação: http://localhost:8080 (abre o cadastro de empresa)
+- Aplicação: http://localhost:8080 (tela de entrada; "Criar conta da empresa" leva ao cadastro)
 - E-mails enviados pela aplicação (links de confirmação): http://localhost:8025
 - Saúde: http://localhost:8080/actuator/health
 
 ## Variáveis de ambiente (produção)
 `DB_URL`, `DB_APP_PASSWORD`, `DB_OWNER_PASSWORD` (e opcionalmente `DB_APP_USER`, `DB_OWNER_USER`);
 `MAIL_HOST`, `MAIL_FROM` (e `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_AUTH`, `MAIL_STARTTLS`);
-`APP_BASE_URL` (usada nos links dos e-mails, sem barra no final).
+`APP_BASE_URL` (usada nos links dos e-mails, sem barra no final);
+`SESSION_COOKIE_SECURE=true` (obrigatório em produção com HTTPS; em dev local fica false).
 
 ## Como o isolamento entre contas funciona
 1. Toda tabela de negócio tem `account_id` e RLS forçado (`db/migration`).
