@@ -22,6 +22,12 @@ spring:
       # O schema é do Flyway. O Hibernate só confere se as entidades batem com ele.
       ddl-auto: validate
 
+  # Sessões no Postgres (tabelas criadas pela migration V4, não pelo Spring).
+  session:
+    timeout: 8h
+    jdbc:
+      initialize-schema: never
+
   # Interface só em português do Brasil (ADR-007): textos em messages.properties.
   web:
     locale: pt_BR
@@ -51,6 +57,19 @@ fleetflow:
   signup:
     max-per-ip: 5      # cadastros por IP, por hora
     max-per-email: 3   # cadastros/reenvios por e-mail, por hora (evita encher a caixa de alguém)
+  login:
+    max-failures-per-user: 5   # senhas erradas para o mesmo login, dentro da janela
+    max-failures-per-ip: 20    # senhas erradas vindas do mesmo IP, dentro da janela
+    window-minutes: 15         # duração da janela (e, portanto, do bloqueio)
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        # Em produção (HTTPS) deve ser true. Em dev local (HTTP) precisa ser false.
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 management:
   endpoints:

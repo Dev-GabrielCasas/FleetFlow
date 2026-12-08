@@ -100,6 +100,16 @@ public class AppUser {
     return new AppUser(accountId, Role.OPERATOR, null, username, passwordHash, true);
   }
 
+  /** Troca a senha. A troca encerra a obrigação de trocar a senha provisória. */
+  public void changePassword(String newPasswordHash) {
+    this.passwordHash = newPasswordHash;
+    this.mustChangePassword = false;
+  }
+
+  public String getPasswordHash() {
+    return passwordHash;
+  }
+
   public void markEmailVerified(Instant when) {
     if (emailVerifiedAt == null) {
       emailVerifiedAt = when;

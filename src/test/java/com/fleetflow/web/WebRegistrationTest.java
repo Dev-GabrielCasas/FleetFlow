@@ -197,8 +197,14 @@ class WebRegistrationTest extends PostgresIntegrationTest {
   @Test
   @DisplayName("rotas não liberadas continuam negadas, e só o health do actuator é público")
   void everythingElseIsDenied() throws Exception {
-    assertThat(get("/admin").statusCode()).isEqualTo(403);
-    assertThat(get("/actuator/env").statusCode()).isEqualTo(403);
+    // Sem login, rota não liberada leva ao /login (302). O importante: o conteúdo nunca é servido.
+    for (String path : new String[] {"/admin", "/actuator/env"}) {
+      HttpResponse<String> denied = get(path);
+      assertThat(denied.statusCode()).as(path).isIn(302, 403);
+      if (denied.statusCode() == 302) {
+        assertThat(denied.headers().firstValue("Location").orElse("")).as(path).endsWith("/login");
+      }
+    }
     HttpResponse<String> health = get("/actuator/health");
     assertThat(health.statusCode()).isEqualTo(200);
     assertThat(health.body()).contains("UP");

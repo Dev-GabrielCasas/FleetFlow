@@ -68,4 +68,22 @@ class RateLimiterTest extends PostgresIntegrationTest {
 
     assertThat(limiter.tryAcquire(bucket, 1, window)).isTrue();
   }
+
+  @Test
+  @DisplayName("isBlocked só consulta; quem conta é recordFailure")
+  void blockedOnlyAfterRecordedFailures() {
+    String bucket = bucket();
+    Duration window = Duration.ofMinutes(15);
+
+    assertThat(limiter.isBlocked(bucket, 2, window)).isFalse();
+    assertThat(limiter.isBlocked(bucket, 2, window)).as("consultar não conta").isFalse();
+
+    limiter.recordFailure(bucket, window);
+    assertThat(limiter.isBlocked(bucket, 2, window)).isFalse();
+    limiter.recordFailure(bucket, window);
+    assertThat(limiter.isBlocked(bucket, 2, window)).isTrue();
+
+    limiter.reset(bucket);
+    assertThat(limiter.isBlocked(bucket, 2, window)).isFalse();
+  }
 }

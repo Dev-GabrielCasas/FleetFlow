@@ -45,10 +45,15 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-thymeleaf</artifactId>
     </dependency>
-    <!-- Spring Security completo: neste PR só CSRF e cabeçalhos de segurança; login no PR 3 -->
+    <!-- Spring Security: CSRF, cabeçalhos de segurança, login e sessão -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Sessões guardadas no Postgres: permite encerrar a sessão de um usuário na hora (ADR-018) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-session-jdbc</artifactId>
     </dependency>
     <!-- Envio de e-mail (SMTP) -->
     <dependency>

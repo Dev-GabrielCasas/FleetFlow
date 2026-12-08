@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{login.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{login.heading}">Entrar</h1>
+
+  <p class="info" th:if="${loggedOut}" th:text="#{login.loggedout}">Você saiu.</p>
+  <p class="info" th:if="${passwordChanged}" th:text="#{login.changed}">Senha alterada.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <form th:action="@{/login}" method="post">
+    <div class="field">
+      <label for="login" th:text="#{login.login.label}">E-mail ou usuário</label>
+      <input id="login" name="login" type="text" maxlength="254" required autofocus
+             autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
+      <p class="muted" th:text="#{login.login.hint}">Operador: usuario@codigo-da-empresa</p>
+    </div>
+    <div class="field">
+      <label for="password" th:text="#{login.password.label}">Senha</label>
+      <input id="password" name="password" type="password" maxlength="128" required
+             autocomplete="current-password">
+    </div>
+    <button class="button" type="submit" th:text="#{login.submit}">Entrar</button>
+  </form>
+
+  <p class="muted"><a th:href="@{/cadastro}" th:text="#{login.signup}">Criar conta da empresa</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -34,7 +34,8 @@ class RegistrationController {
 
   @GetMapping("/")
   String home() {
-    return "redirect:/cadastro";
+    // Quem já está logado vai para o sistema; quem não está é levado ao /login pelo Spring Security.
+    return "redirect:/app";
   }
 
   @GetMapping("/cadastro")
