@@ -2,6 +2,8 @@ package com.fleetflow.identity.internal.security;
 
 import com.fleetflow.identity.IdentityService;
 import com.fleetflow.identity.LoginCandidate;
+import com.fleetflow.identity.MfaService;
+import com.fleetflow.identity.Role;
 import com.fleetflow.identity.internal.PasswordPolicy;
 import com.fleetflow.shared.ratelimit.RateLimiter;
 import com.fleetflow.shared.security.Sha256;
@@ -39,6 +41,8 @@ public class LoginAuthenticationProvider implements AuthenticationProvider {
 
   private final IdentityService identity;
   private final RateLimiter limiter;
+  private final MfaService mfa;
+  private final boolean enforceMfaForManagers;
   private final int maxFailuresPerUser;
   private final int maxFailuresPerIp;
   private final Duration window;
@@ -46,11 +50,15 @@ public class LoginAuthenticationProvider implements AuthenticationProvider {
   public LoginAuthenticationProvider(
       IdentityService identity,
       RateLimiter limiter,
+      MfaService mfa,
+      @Value("${fleetflow.mfa.enforce-for-managers:true}") boolean enforceMfaForManagers,
       @Value("${fleetflow.login.max-failures-per-user:5}") int maxFailuresPerUser,
       @Value("${fleetflow.login.max-failures-per-ip:20}") int maxFailuresPerIp,
       @Value("${fleetflow.login.window-minutes:15}") long windowMinutes) {
     this.identity = identity;
     this.limiter = limiter;
+    this.mfa = mfa;
+    this.enforceMfaForManagers = enforceMfaForManagers;
     this.maxFailuresPerUser = maxFailuresPerUser;
     this.maxFailuresPerIp = maxFailuresPerIp;
     this.window = Duration.ofMinutes(windowMinutes);
@@ -93,8 +101,19 @@ public class LoginAuthenticationProvider implements AuthenticationProvider {
     }
 
     limiter.reset(userBucket); // acertou: zera as falhas desse login (as do IP seguem até a janela acabar)
+    // Senha certa. Agora o segundo fator: quem já tem MFA precisa digitar o código; admin e
+    // gestor SEM MFA são obrigados a configurar (RF-03). Operador só usa se ativar por vontade.
+    boolean hasMfa = mfa.isEnabled(user.accountId(), user.userId());
+    boolean mustSetUpMfa = !hasMfa && enforceMfaForManagers && user.role() != Role.OPERATOR;
     AuthenticatedUser principal =
-        new AuthenticatedUser(user.userId(), user.accountId(), user.role(), login, user.mustChangePassword());
+        new AuthenticatedUser(
+            user.userId(),
+            user.accountId(),
+            user.role(),
+            login,
+            user.mustChangePassword(),
+            hasMfa,
+            mustSetUpMfa);
     UsernamePasswordAuthenticationToken result =
         UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
     result.setDetails(authentication.getDetails());

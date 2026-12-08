@@ -2,6 +2,7 @@ package com.fleetflow.identity.internal.web;
 
 import com.fleetflow.identity.AccessControl;
 import com.fleetflow.identity.CurrentUser;
+import com.fleetflow.identity.MfaService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 class HomeController {
 
   private final AccessControl accessControl;
+  private final MfaService mfa;
 
-  HomeController(AccessControl accessControl) {
+  HomeController(AccessControl accessControl, MfaService mfa) {
     this.accessControl = accessControl;
+    this.mfa = mfa;
   }
 
   @GetMapping("/app")
@@ -24,6 +27,7 @@ class HomeController {
     // A rota já exige login (SecurityConfig); orElseThrow só protege contra configuração errada.
     CurrentUser user = accessControl.current().orElseThrow();
     model.addAttribute("roleKey", "role." + user.role().name());
+    model.addAttribute("mfaEnabled", mfa.isEnabled(user.accountId(), user.userId()));
     return "home/index";
   }
 }

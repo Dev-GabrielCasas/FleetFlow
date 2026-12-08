@@ -1,6 +1,7 @@
 package com.fleetflow.identity;
 
 import com.fleetflow.identity.internal.security.AuthenticatedUser;
+import com.fleetflow.identity.internal.security.SessionUser;
 import java.util.Optional;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -20,7 +21,9 @@ public class AccessControl {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication != null
         && authentication.isAuthenticated()
-        && authentication.getPrincipal() instanceof AuthenticatedUser user) {
+        && authentication.getPrincipal() instanceof AuthenticatedUser user
+        // Senha aceita mas código do MFA ainda pendente: ainda não é "alguém logado".
+        && !user.mfaPending()) {
       return Optional.of(new CurrentUser(user.userId(), user.accountId(), user.role()));
     }
     return Optional.empty();
@@ -33,6 +36,11 @@ public class AccessControl {
    */
   public CurrentUser requirePermission(Permission permission) {
     CurrentUser user = current().orElseThrow(() -> new AccessDeniedException("Não autenticado"));
+    // Defesa em profundidade: mesmo que o filtro falhe, quem ainda deve uma etapa (configurar o
+    // MFA, trocar a senha provisória) não executa ações protegidas.
+    if (SessionUser.current().map(u -> u.mfaSetupRequired() || u.mustChangePassword()).orElse(true)) {
+      throw new AccessDeniedException("Conclua as etapas pendentes do acesso");
+    }
     if (!Permissions.allows(user.role(), permission)) {
       throw new AccessDeniedException("Sem permissão: " + permission);
     }

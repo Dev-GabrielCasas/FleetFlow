@@ -22,7 +22,10 @@ docker compose up -d     # Postgres (5432) e Mailpit (SMTP 1025, interface 8025)
 `DB_URL`, `DB_APP_PASSWORD`, `DB_OWNER_PASSWORD` (e opcionalmente `DB_APP_USER`, `DB_OWNER_USER`);
 `MAIL_HOST`, `MAIL_FROM` (e `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_AUTH`, `MAIL_STARTTLS`);
 `APP_BASE_URL` (usada nos links dos e-mails, sem barra no final);
-`SESSION_COOKIE_SECURE=true` (obrigatório em produção com HTTPS; em dev local fica false).
+`SESSION_COOKIE_SECURE=true` (obrigatório em produção com HTTPS; em dev local fica false);
+`MFA_ENCRYPTION_KEY` (**obrigatória**: 32 bytes em Base64, cifra os segredos do MFA; guarde em local seguro, se perder todos reconfiguram o MFA).
+Gerar uma chave (PowerShell): `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`.
+`MFA_ENFORCE_FOR_MANAGERS=false` só em desenvolvimento (o padrão é exigir MFA de administrador e gestor).
 
 ## Como o isolamento entre contas funciona
 1. Toda tabela de negócio tem `account_id` e RLS forçado (`db/migration`).

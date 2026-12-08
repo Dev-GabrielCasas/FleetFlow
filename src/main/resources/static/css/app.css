@@ -81,3 +81,12 @@ a { color: var(--primary); }
 .footer a { margin: 0 0.5rem; }
 
 .info { padding: 0.75rem 1rem; border-radius: 0.5rem; background: #eef3ff; margin-bottom: 1rem; }
+
+/* ---- MFA e recuperação de senha ---- */
+.qr { text-align: center; }
+.qr img { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
+.secret { display: block; padding: 0.5rem 0.75rem; background: #f0f2f5; border-radius: 0.5rem; font-size: 1.05rem; letter-spacing: 0.05em; word-break: break-all; }
+.codes { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+.codes li { padding: 0.5rem 0.75rem; background: #f0f2f5; border-radius: 0.5rem; font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; text-align: center; }
+@media (min-width: 30rem) { .codes { grid-template-columns: 1fr 1fr; } }
+.link-button { display: block; width: 100%; margin-top: 0.75rem; padding: 0.5rem; border: 0; background: none; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }

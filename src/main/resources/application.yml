@@ -57,6 +57,16 @@ fleetflow:
   signup:
     max-per-ip: 5      # cadastros por IP, por hora
     max-per-email: 3   # cadastros/reenvios por e-mail, por hora (evita encher a caixa de alguém)
+  reset:
+    max-per-ip: 5      # pedidos de recuperação de senha por IP, por hora
+    max-per-email: 3   # pedidos por e-mail, por hora
+  mfa:
+    # Chave de 32 bytes em Base64, FORA do banco: cifra os segredos TOTP. Em produção vem do
+    # ambiente (MFA_ENCRYPTION_KEY). Se for trocada, todos precisam reconfigurar o MFA.
+    encryption-key: ${MFA_ENCRYPTION_KEY}
+    # MFA obrigatório para administrador e gestor (RF-03). Só desligue em desenvolvimento.
+    enforce-for-managers: ${MFA_ENFORCE_FOR_MANAGERS:true}
+    max-failures: 5    # códigos errados seguidos antes de bloquear (US-02)
   login:
     max-failures-per-user: 5   # senhas erradas para o mesmo login, dentro da janela
     max-failures-per-ip: 20    # senhas erradas vindas do mesmo IP, dentro da janela

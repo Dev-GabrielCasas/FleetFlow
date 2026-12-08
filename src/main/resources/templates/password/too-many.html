@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{registration.toomany.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{registration.toomany.heading}">Muitas tentativas</h1>
+  <p th:text="#{forgot.toomany.body}">Tente novamente mais tarde.</p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

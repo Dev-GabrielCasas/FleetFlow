@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{reset.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{reset.heading}">Criar nova senha</h1>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <p class="error" role="alert" th:if="${errorText != null}" th:text="${errorText}">Erro</p>
+  <form th:action="@{/senha/redefinir}" method="post">
+    <input type="hidden" name="token" th:value="${token}">
+    <div class="field">
+      <label for="newPassword" th:text="#{password.new}">Nova senha</label>
+      <input id="newPassword" name="newPassword" type="password" minlength="10" maxlength="128" required
+             autofocus autocomplete="new-password">
+      <p class="muted" th:text="#{registration.password.hint}">dica</p>
+    </div>
+    <div class="field">
+      <label for="newPasswordConfirm" th:text="#{password.confirm}">Repita a nova senha</label>
+      <input id="newPasswordConfirm" name="newPasswordConfirm" type="password" maxlength="128" required
+             autocomplete="new-password">
+    </div>
+    <button class="button" type="submit" th:text="#{reset.submit}">Salvar nova senha</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

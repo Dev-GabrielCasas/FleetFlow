@@ -55,6 +55,12 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-session-jdbc</artifactId>
     </dependency>
+    <!-- QR code da configuração do MFA (só o módulo "core": gera a matriz; a imagem montamos nós) -->
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>3.5.3</version>
+    </dependency>
     <!-- Envio de e-mail (SMTP) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

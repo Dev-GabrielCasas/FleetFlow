@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{reset.invalid.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{reset.invalid.heading}">Link inválido ou expirado</h1>
+  <p th:text="#{reset.invalid.body}">Peça um novo link.</p>
+  <a class="button" th:href="@{/senha/esqueci}" th:text="#{reset.invalid.retry}">Pedir novo link</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

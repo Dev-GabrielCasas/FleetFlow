@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{mfa.codes.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{mfa.codes.heading}">Verificação ativada</h1>
+  <p class="info" th:text="#{mfa.codes.warning}">Guarde estes códigos.</p>
+  <ul class="codes">
+    <li class="recovery-code" th:each="c : ${codes}" th:text="${c}">XXXX-XXXX-XXXX-XXXX</li>
+  </ul>
+  <p class="muted" th:text="#{mfa.codes.hint}">Cada código vale uma vez.</p>
+  <a class="button" th:href="@{/app}" th:text="#{mfa.codes.continue}">Continuar</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

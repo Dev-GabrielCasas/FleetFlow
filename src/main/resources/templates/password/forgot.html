@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{forgot.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{forgot.heading}">Esqueci minha senha</h1>
+  <p class="muted" th:text="#{forgot.intro}">Informe o e-mail da sua conta.</p>
+  <form th:action="@{/senha/esqueci}" method="post">
+    <div class="field">
+      <label for="email" th:text="#{registration.email.label}">E-mail</label>
+      <input id="email" name="email" type="email" maxlength="254" required autofocus
+             autocomplete="email" inputmode="email">
+    </div>
+    <button class="button" type="submit" th:text="#{forgot.submit}">Enviar link</button>
+  </form>
+  <p class="muted" th:text="#{forgot.operator}">Operador: peça ao administrador.</p>
+  <p class="muted"><a th:href="@{/login}" th:text="#{forgot.back}">Voltar ao login</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
