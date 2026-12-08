@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{users.new})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{users.new}">Novo operador</h1>
+  <p class="muted" th:text="#{users.new.intro}">Explicação</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <p class="error" role="alert" th:if="${errorText != null}" th:text="${errorText}">Erro</p>
+  <form th:action="@{/app/usuarios/operadores}" method="post">
+    <div class="field">
+      <label for="fullName" th:text="#{users.fullname}">Nome</label>
+      <input id="fullName" name="fullName" type="text" maxlength="80" required th:value="${fullName}">
+    </div>
+    <div class="field">
+      <label for="username" th:text="#{users.username}">Usuário</label>
+      <input id="username" name="username" type="text" maxlength="30" required
+             autocapitalize="none" autocomplete="off" th:value="${username}">
+      <p class="muted" th:text="#{users.username.hint}">dica</p>
+    </div>
+    <button class="button" type="submit" th:text="#{users.create}">Criar</button>
+  </form>
+  <p><a th:href="@{/app/usuarios}" th:text="#{users.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

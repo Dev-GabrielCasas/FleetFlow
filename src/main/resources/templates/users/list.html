@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{users.title})}"></head>
+<body>
+<main class="card wide">
+  <h1 th:text="#{users.heading}">Equipe</h1>
+  <p class="info" role="status" th:if="${okKey != null}" th:text="#{${okKey}}">Feito.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <p><a class="button" th:href="@{/app/usuarios/novo}" th:text="#{users.new}">Novo operador</a></p>
+
+  <ul class="people">
+    <li class="person" th:each="row : ${rows}" th:classappend="${!row.user.active} ? 'inactive'">
+      <div class="person-head">
+        <strong th:text="${row.user.fullName != null} ? ${row.user.fullName} : (${row.user.email != null} ? ${row.user.email} : ${row.user.username})">Nome</strong>
+        <span class="badge" th:text="#{${'role.' + row.user.role}}">Perfil</span>
+        <span class="badge off" th:unless="${row.user.active}" th:text="#{users.inactive}">Inativo</span>
+        <span class="badge" th:if="${row.mfaEnabled}" th:text="#{users.mfa}">2FA</span>
+      </div>
+      <div class="muted" th:text="${row.user.email != null} ? ${row.user.email} : ${row.user.username}">login</div>
+
+      <div class="actions" th:unless="${row.user.id == selfId}">
+        <details th:if="${row.user.active}">
+          <summary th:text="#{users.deactivate}">Desativar</summary>
+          <form th:action="@{/app/usuarios/{id}/desativar(id=${row.user.id})}" method="post">
+            <p class="muted" th:text="#{users.deactivate.confirm}">Confirma?</p>
+            <button class="button danger" type="submit" th:text="#{users.confirm}">Confirmar</button>
+          </form>
+        </details>
+        <form th:unless="${row.user.active}" th:action="@{/app/usuarios/{id}/ativar(id=${row.user.id})}" method="post">
+          <button class="button" type="submit" th:text="#{users.activate}">Reativar</button>
+        </form>
+        <details th:if="${row.user.role.name() == 'OPERATOR'}">
+          <summary th:text="#{users.resetpassword}">Nova senha</summary>
+          <form th:action="@{/app/usuarios/{id}/senha(id=${row.user.id})}" method="post">
+            <p class="muted" th:text="#{users.resetpassword.confirm}">Confirma?</p>
+            <button class="button danger" type="submit" th:text="#{users.confirm}">Confirmar</button>
+          </form>
+        </details>
+        <details th:if="${row.mfaEnabled}">
+          <summary th:text="#{users.resetmfa}">Redefinir 2 etapas</summary>
+          <form th:action="@{/app/usuarios/{id}/mfa/redefinir(id=${row.user.id})}" method="post">
+            <p class="muted" th:text="#{users.resetmfa.confirm}">Confirma?</p>
+            <button class="button danger" type="submit" th:text="#{users.confirm}">Confirmar</button>
+          </form>
+        </details>
+      </div>
+    </li>
+  </ul>
+  <p><a th:href="@{/app}" th:text="#{users.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

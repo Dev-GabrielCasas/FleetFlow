@@ -68,6 +68,11 @@ public class IdentityService {
 
   /** Cria um operador com senha provisória gerada pelo sistema (troca obrigatória no 1º login). */
   public CreatedOperator createOperator(UUID accountId, String username) {
+    return createOperator(accountId, username, null);
+  }
+
+  /** Igual ao anterior, com o nome da pessoa (aparece na lista de usuários do administrador). */
+  public CreatedOperator createOperator(UUID accountId, String username, String fullName) {
     String normalized = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
     if (!USERNAME.matcher(normalized).matches()) {
       throw new IllegalArgumentException(
@@ -75,7 +80,7 @@ public class IdentityService {
     }
     String temporaryPassword = TemporaryPasswordGenerator.generate();
     String hash = hasher.hash(temporaryPassword);
-    UserSummary created = save(accountId, AppUser.operator(accountId, normalized, hash));
+    UserSummary created = save(accountId, AppUser.operator(accountId, normalized, fullName, hash));
     return new CreatedOperator(created, temporaryPassword);
   }
 

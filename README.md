@@ -38,3 +38,6 @@ Gerar uma chave (PowerShell): `$b = New-Object byte[] 32; [Security.Cryptography
 - `accounts/` e `identity/`: módulos (API pública na raiz; `internal/` é privado)
 - `shared/`: contexto da conta por transação, limite de tentativas, e-mail, segurança web
 - `docs/adr/`: decisões de arquitetura
+
+## Gestão de equipe (PR 4)
+O administrador abre **Equipe** na tela inicial (`/app/usuarios`): cria operadores (usuário + senha provisória mostrada uma vez), desativa/reativa, gera nova senha para operador e redefine o MFA de quem perdeu o celular. Detalhes em `docs/adr/ADR-020-gestao-de-usuarios.md`.
