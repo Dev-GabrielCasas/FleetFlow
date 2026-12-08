@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{mfa.setup.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{mfa.setup.heading}">Ativar verificação em duas etapas</h1>
+  <p class="info" th:if="${required}" th:text="#{mfa.setup.required}">Obrigatório para o seu perfil.</p>
+  <p th:text="#{mfa.setup.step1}">1. Instale um aplicativo autenticador.</p>
+  <p th:text="#{mfa.setup.step2}">2. Escaneie o QR code.</p>
+
+  <p class="qr"><img th:src="${qr}" th:alt="#{mfa.setup.qr.alt}" width="216" height="216"></p>
+  <p><a th:href="${otpauthUri}" th:text="#{mfa.setup.openapp}">Abrir no aplicativo (neste celular)</a></p>
+  <p class="muted" th:text="#{mfa.setup.manual}">Ou digite esta chave:</p>
+  <p><code id="mfa-secret" class="secret" th:text="${secret}">ABCD EFGH</code></p>
+
+  <p th:text="#{mfa.setup.step3}">3. Digite o código de 6 dígitos.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <form th:action="@{/conta/mfa/configurar}" method="post">
+    <div class="field">
+      <label for="code" th:text="#{mfa.code.label}">Código</label>
+      <input id="code" name="code" type="text" maxlength="12" required inputmode="numeric"
+             autocomplete="one-time-code" spellcheck="false">
+    </div>
+    <button class="button" type="submit" th:text="#{mfa.setup.submit}">Ativar</button>
+  </form>
+
+  <form th:action="@{/logout}" method="post">
+    <button class="link-button" type="submit" th:text="#{mfa.cancel}">Cancelar e sair</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

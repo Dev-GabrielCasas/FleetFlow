@@ -1,0 +1,24 @@
+ docs/adr/ADR-018-login-e-sessao.md                 |  19 [31m--[m
+ .../java/com/fleetflow/identity/AccessControl.java |  41 [31m---[m
+ .../java/com/fleetflow/identity/CurrentUser.java   |   9 [31m-[m
+ .../identity/InvalidCurrentPasswordException.java  |   9 [31m-[m
+ .../java/com/fleetflow/identity/Permission.java    |  21 [31m--[m
+ .../java/com/fleetflow/identity/Permissions.java   |  36 [31m---[m
+ .../com/fleetflow/identity/SessionRevoker.java     |  28 [31m--[m
+ .../internal/security/AuthenticatedUser.java       |  41 [31m---[m
+ .../security/LoginAuthenticationProvider.java      | 120 [31m--------[m
+ .../security/MustChangePasswordFilter.java         |  44 [31m---[m
+ .../identity/internal/security/SecurityConfig.java | 103 [31m-------[m
+ .../identity/internal/web/HomeController.java      |  29 [31m--[m
+ .../identity/internal/web/LoginController.java     |  46 [31m---[m
+ .../identity/internal/web/PasswordController.java  |  92 [31m------[m
+ .../resources/db/migration/V4__spring_session.sql  |  33 [31m--[m
+ src/main/resources/templates/account/password.html |  33 [31m--[m
+ src/main/resources/templates/auth/login.html       |  31 [31m--[m
+ src/main/resources/templates/error/403.html        |  11 [31m-[m
+ src/main/resources/templates/error/error.html      |  11 [31m-[m
+ src/main/resources/templates/home/index.html       |  16 [31m-[m
+ .../fleetflow/permissions/AccessControlTest.java   |  66 [31m----[m
+ .../permissions/PermissionsMatrixTest.java         |  76 [31m-----[m
+ src/test/java/com/fleetflow/web/WebLoginTest.java  | 333 [31m---------------------[m
+ 23 files changed, 1248 deletions(-)

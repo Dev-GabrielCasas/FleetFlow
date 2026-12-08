@@ -43,6 +43,15 @@ public class AppUser {
   @Column(name = "must_change_password", nullable = false)
   private boolean mustChangePassword;
 
+  @Column(name = "mfa_secret_enc")
+  private String mfaSecretEnc;
+
+  @Column(name = "mfa_enabled_at")
+  private Instant mfaEnabledAt;
+
+  @Column(name = "mfa_last_step")
+  private Long mfaLastStep;
+
   @Column(name = "terms_version")
   private String termsVersion;
 
@@ -104,6 +113,40 @@ public class AppUser {
   public void changePassword(String newPasswordHash) {
     this.passwordHash = newPasswordHash;
     this.mustChangePassword = false;
+  }
+
+  /** Troca a senha sem exigir a atual (recuperação por link ou redefinição pelo administrador). */
+  public void replacePassword(String newPasswordHash, boolean mustChangePassword) {
+    this.passwordHash = newPasswordHash;
+    this.mustChangePassword = mustChangePassword;
+  }
+
+  /** Guarda o segredo TOTP (já cifrado) ainda PENDENTE: o MFA só vale após enableMfa. */
+  public void setMfaPendingSecret(String encryptedSecret) {
+    if (isMfaEnabled()) {
+      throw new IllegalStateException("MFA já ativo");
+    }
+    this.mfaSecretEnc = encryptedSecret;
+  }
+
+  public void enableMfa(Instant when, long step) {
+    this.mfaEnabledAt = when;
+    this.mfaLastStep = step;
+  }
+
+  /** Remove o MFA (usuário perdeu o celular). A pessoa precisará configurar de novo. */
+  public void clearMfa() {
+    this.mfaSecretEnc = null;
+    this.mfaEnabledAt = null;
+    this.mfaLastStep = null;
+  }
+
+  public boolean isMfaEnabled() {
+    return mfaEnabledAt != null;
+  }
+
+  public String getMfaSecretEnc() {
+    return mfaSecretEnc;
   }
 
   public String getPasswordHash() {

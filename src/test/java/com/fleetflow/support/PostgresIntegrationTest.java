@@ -54,6 +54,8 @@ public abstract class PostgresIntegrationTest {
     // verdade: o TestEmailConfig troca o remetente por um gravador.
     registry.add("spring.mail.host", () -> "localhost");
     registry.add("fleetflow.public-base-url", () -> "http://localhost:8080");
+    // Chave de teste do MFA (32 bytes em Base64). Não é segredo: existe só para os testes.
+    registry.add("fleetflow.mfa.encryption-key", () -> "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
     registry.add("fleetflow.mail.from", () -> "FleetFlow <teste@fleetflow.local>");
   }
 }

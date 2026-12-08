@@ -63,4 +63,31 @@ class AccessControlTest {
     assertThat(accessControl.requirePermission(Permission.PRODUCTION_LOG_CREATE).role())
         .isEqualTo(Role.OPERATOR);
   }
+
+  @Test
+  @DisplayName("com o código do MFA pendente, ainda não é 'alguém logado'")
+  void pendingMfaIsNotLoggedIn() {
+    AuthenticatedUser user =
+        new AuthenticatedUser(UUID.randomUUID(), UUID.randomUUID(), Role.ADMIN, "x@y.com", false, true, false);
+    SecurityContextHolder.getContext()
+        .setAuthentication(
+            UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities()));
+
+    assertThat(accessControl.current()).isEmpty();
+    assertThatThrownBy(() -> accessControl.requirePermission(Permission.USER_MANAGE))
+        .isInstanceOf(AccessDeniedException.class);
+  }
+
+  @Test
+  @DisplayName("quem ainda deve a configuração obrigatória do MFA não executa ações protegidas")
+  void mandatoryMfaSetupBlocksActions() {
+    AuthenticatedUser user =
+        new AuthenticatedUser(UUID.randomUUID(), UUID.randomUUID(), Role.ADMIN, "x@y.com", false, false, true);
+    SecurityContextHolder.getContext()
+        .setAuthentication(
+            UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities()));
+
+    assertThatThrownBy(() -> accessControl.requirePermission(Permission.USER_MANAGE))
+        .isInstanceOf(AccessDeniedException.class);
+  }
 }

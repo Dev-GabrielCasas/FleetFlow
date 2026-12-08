@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{forgot.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{forgot.sent.heading}">Verifique seu e-mail</h1>
+  <p th:text="#{forgot.sent.body}">Se existir uma conta, enviamos um link.</p>
+  <a class="button" th:href="@{/login}" th:text="#{forgot.back}">Voltar ao login</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

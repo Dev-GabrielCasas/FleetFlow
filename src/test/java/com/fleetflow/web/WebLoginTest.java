@@ -40,7 +40,11 @@ import org.springframework.boot.test.context.SpringBootTest;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     // Os testes chegam todos do mesmo IP (127.0.0.1): sobe o limite por IP para não interferir.
     // O limite por usuário (5) continua valendo e é o que o teste de bloqueio exercita.
-    properties = "fleetflow.login.max-failures-per-ip=10000")
+    properties = {
+      "fleetflow.login.max-failures-per-ip=10000",
+      // Estes testes cobrem o login por senha; o MFA tem a sua própria classe (WebMfaTest).
+      "fleetflow.mfa.enforce-for-managers=false"
+    })
 class WebLoginTest extends IdentityTestSupport {
 
   private static final Pattern CSRF = Pattern.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"");

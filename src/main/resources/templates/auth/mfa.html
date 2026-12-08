@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{mfa.login.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="#{mfa.login.heading}">Verificação em duas etapas</h1>
+  <p class="muted" th:text="#{mfa.login.intro}">Digite o código do aplicativo.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <form th:action="@{/login/mfa}" method="post">
+    <div class="field">
+      <label for="code" th:text="#{mfa.code.label}">Código</label>
+      <input id="code" name="code" type="text" maxlength="32" required autofocus
+             autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false">
+      <p class="muted" th:text="#{mfa.code.hint}">6 dígitos ou código de recuperação.</p>
+    </div>
+    <button class="button" type="submit" th:text="#{mfa.login.submit}">Verificar</button>
+  </form>
+
+  <form th:action="@{/logout}" method="post">
+    <button class="link-button" type="submit" th:text="#{mfa.cancel}">Cancelar e sair</button>
+  </form>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

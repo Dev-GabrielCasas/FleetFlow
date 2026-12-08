@@ -59,6 +59,27 @@ public class AuthTokenService {
   }
 
   /**
+   * Só olha: o token é válido e de quem? NÃO consome. Serve para mostrar a tela de nova senha e
+   * validar a senha antes de gastar o token (senha fraca não pode queimar o link).
+   */
+  public Optional<TokenOwner> peek(String rawToken, TokenPurpose purpose) {
+    if (rawToken == null || rawToken.isBlank()) {
+      return Optional.empty();
+    }
+    return jdbc
+        .query(
+            "select user_id, account_id from auth_email_token "
+                + "where token_hash = ? and purpose = ? and used_at is null and expires_at > now()",
+            (rs, rowNum) ->
+                new TokenOwner(
+                    rs.getObject("user_id", UUID.class), rs.getObject("account_id", UUID.class)),
+            Sha256.hex(rawToken),
+            purpose.name())
+        .stream()
+        .findFirst();
+  }
+
+  /**
    * Consome o token: se for válido (existe, do tipo certo, não usado e não expirado), marca como
    * usado e devolve o dono. É um único UPDATE atômico, então dois cliques simultâneos no mesmo
    * link nunca passam os dois.

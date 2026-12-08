@@ -21,6 +21,9 @@ spring:
             enable: false
 
 fleetflow:
+  mfa:
+    # Chave SÓ para desenvolvimento local. Nunca use esta em produção.
+    encryption-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
   public-base-url: http://localhost:8080
   mail:
     from: FleetFlow <nao-responda@fleetflow.local>

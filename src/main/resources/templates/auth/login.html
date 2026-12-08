@@ -24,6 +24,7 @@
     <button class="button" type="submit" th:text="#{login.submit}">Entrar</button>
   </form>
 
+  <p class="muted"><a th:href="@{/senha/esqueci}" th:text="#{login.forgot}">Esqueci minha senha</a></p>
   <p class="muted"><a th:href="@{/cadastro}" th:text="#{login.signup}">Criar conta da empresa</a></p>
 </main>
 <div th:replace="~{fragments/layout :: footer}"></div>

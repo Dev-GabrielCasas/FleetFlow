@@ -6,6 +6,8 @@
   <h1 th:text="#{home.heading}">Bem-vindo</h1>
   <p th:text="#{home.role(#{${roleKey}})}">Perfil</p>
   <p class="muted" th:text="#{home.soon}">Em construção.</p>
+  <p class="muted" th:if="${mfaEnabled}" th:text="#{home.mfa.on}">Verificação em duas etapas ativa.</p>
+  <p th:unless="${mfaEnabled}"><a th:href="@{/conta/mfa/configurar}" th:text="#{home.mfa.enable}">Ativar verificação em duas etapas</a></p>
   <p><a th:href="@{/conta/senha}" th:text="#{home.password}">Trocar senha</a></p>
   <form th:action="@{/logout}" method="post">
     <button class="button" type="submit" th:text="#{home.logout}">Sair</button>

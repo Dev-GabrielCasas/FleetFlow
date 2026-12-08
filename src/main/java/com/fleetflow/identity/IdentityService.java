@@ -139,6 +139,29 @@ public class IdentityService {
     scope.run(accountId, () -> users.findById(userId).orElseThrow().changePassword(newHash));
   }
 
+  /** Busca um usuário da conta. Vazio se não existir (ou for de outra conta). */
+  public Optional<UserSummary> findUser(UUID accountId, UUID userId) {
+    return scope.call(accountId, () -> users.findById(userId).map(IdentityService::toSummary));
+  }
+
+  /**
+   * Define uma senha nova SEM pedir a atual: só para fluxos em que quem chama já provou o direito
+   * (link de recuperação do e-mail). A política de senha continua valendo.
+   */
+  public void setPassword(UUID accountId, UUID userId, String newPassword) {
+    String[] ids =
+        scope.call(
+            accountId,
+            () ->
+                users
+                    .findById(userId)
+                    .map(u -> new String[] {u.getEmail(), u.getUsername()})
+                    .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado")));
+    PasswordPolicy.validate(newPassword, ids[0], ids[1]);
+    String hash = hasher.hash(newPassword);
+    scope.run(accountId, () -> users.findById(userId).orElseThrow().replacePassword(hash, false));
+  }
+
   public boolean passwordMatches(String rawPassword, String passwordHash) {
     return rawPassword != null && hasher.matches(rawPassword, passwordHash);
   }

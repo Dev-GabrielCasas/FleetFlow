@@ -51,6 +51,7 @@ class SecurityConfig {
                 auth.requestMatchers(
                         "/",
                         "/login",
+                        "/senha/**",
                         "/cadastro",
                         "/cadastro/**",
                         "/termos",
@@ -61,7 +62,7 @@ class SecurityConfig {
                         "/error",
                         "/actuator/health")
                     .permitAll()
-                    .requestMatchers("/app/**", "/conta/**")
+                    .requestMatchers("/app/**", "/conta/**", "/login/mfa")
                     .authenticated()
                     .anyRequest()
                     .denyAll())
@@ -80,6 +81,7 @@ class SecurityConfig {
                     .logoutSuccessUrl("/login?logout")
                     .invalidateHttpSession(true)
                     .deleteCookies("SESSION"))
+        .addFilterAfter(new MfaGateFilter(), AnonymousAuthenticationFilter.class)
         .addFilterAfter(new MustChangePasswordFilter(), AnonymousAuthenticationFilter.class)
         .headers(
             headers ->
