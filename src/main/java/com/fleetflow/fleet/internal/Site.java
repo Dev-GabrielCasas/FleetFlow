@@ -1,5 +1,6 @@
 package com.fleetflow.fleet.internal;
 
+import com.fleetflow.fleet.SiteData;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -20,6 +21,11 @@ public class Site {
   @Column(nullable = false)
   private String name;
 
+  private String client;
+
+  private String address;
+
+  /** false = obra concluída (não aparece mais para lançar produção). */
   @Column(nullable = false)
   private boolean active;
 
@@ -28,16 +34,20 @@ public class Site {
 
   protected Site() {}
 
-  public Site(UUID accountId, String name) {
-    this.id = UUID.randomUUID();
-    this.accountId = accountId;
-    this.name = name;
-    this.active = true;
-    this.createdAt = Instant.now();
+  public static Site create(UUID accountId, SiteData data) {
+    Site s = new Site();
+    s.id = UUID.randomUUID();
+    s.accountId = accountId;
+    s.active = true;
+    s.createdAt = Instant.now();
+    s.apply(data);
+    return s;
   }
 
-  public void rename(String name) {
-    this.name = name;
+  public void apply(SiteData data) {
+    this.name = data.name();
+    this.client = data.client();
+    this.address = data.address();
   }
 
   public void setActive(boolean active) {
@@ -50,6 +60,14 @@ public class Site {
 
   public String getName() {
     return name;
+  }
+
+  public String getClient() {
+    return client;
+  }
+
+  public String getAddress() {
+    return address;
   }
 
   public boolean isActive() {

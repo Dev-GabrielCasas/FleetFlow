@@ -103,3 +103,9 @@ a { color: var(--primary); }
 .actions details > summary { cursor: pointer; color: var(--primary); min-height: 2rem; }
 .actions details[open] { flex-basis: 100%; }
 .button.danger { background: var(--error); }
+
+/* ---- Inventário: busca e paginação ---- */
+.filters { display: grid; grid-template-columns: 1fr; gap: 0.5rem; margin: 1rem 0; }
+.filters input, .filters select { min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; font: inherit; width: 100%; }
+@media (min-width: 40rem) { .filters { grid-template-columns: 1fr 12rem auto; } .filters .button { width: auto; } }
+.pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1rem 0; }

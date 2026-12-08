@@ -3,29 +3,57 @@
 <head th:replace="~{fragments/layout :: head(#{fleet.equipment.form.title})}"></head>
 <body>
 <main class="card">
-  <h1 th:text="${editing} ? #{fleet.equipment.edit} : #{fleet.equipment.new}">Equipamento</h1>
+  <h1 th:text="${editing} ? #{fleet.equipment.edit} : #{fleet.equipment.new}">Ativo</h1>
   <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
   <form th:action="@{${action}}" method="post">
     <div class="field">
       <label for="code" th:text="#{fleet.equipment.code}">Identificação</label>
-      <input id="code" name="code" type="text" maxlength="30" required autocomplete="off" th:value="${code}">
+      <input id="code" name="code" type="text" maxlength="30" required autocomplete="off" th:value="${form.code}">
       <p class="muted" th:text="#{fleet.equipment.code.hint}">Ex.: D4 01</p>
     </div>
     <div class="field">
       <label for="type" th:text="#{fleet.equipment.type}">Tipo</label>
       <select id="type" name="type" required>
         <option th:each="t : ${types}" th:value="${t}" th:text="#{${'fleet.type.' + t}}"
-                th:selected="${type != null and type == t}">Tipo</option>
+                th:selected="${form.type != null and form.type == t}">Tipo</option>
       </select>
     </div>
     <div class="field">
-      <label for="model" th:text="#{fleet.equipment.model}">Modelo (opcional)</label>
-      <input id="model" name="model" type="text" maxlength="60" autocomplete="off" th:value="${model}">
+      <label for="brand" th:text="#{fleet.equipment.brand}">Marca (opcional)</label>
+      <input id="brand" name="brand" type="text" maxlength="40" autocomplete="off" th:value="${form.brand}">
     </div>
     <div class="field">
-      <label for="hourMeter" th:text="#{fleet.equipment.hourmeter}">Horímetro atual (h)</label>
-      <input id="hourMeter" name="hourMeter" type="text" inputmode="decimal" required th:value="${hourMeter}">
-      <p class="muted" th:text="#{fleet.equipment.hourmeter.hint}">Leitura atual do painel.</p>
+      <label for="model" th:text="#{fleet.equipment.model}">Modelo (opcional)</label>
+      <input id="model" name="model" type="text" maxlength="60" autocomplete="off" th:value="${form.model}">
+    </div>
+    <div class="field">
+      <label for="modelYear" th:text="#{fleet.equipment.year}">Ano (opcional)</label>
+      <input id="modelYear" name="modelYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+             th:value="${form.modelYear}">
+    </div>
+    <div class="field">
+      <label for="plate" th:text="#{fleet.equipment.plate.label}">Placa (opcional)</label>
+      <input id="plate" name="plate" type="text" maxlength="8" autocapitalize="characters" autocomplete="off"
+             th:value="${form.plate}">
+    </div>
+    <div class="field">
+      <label for="serialNumber" th:text="#{fleet.equipment.serial.label}">Número de série (opcional)</label>
+      <input id="serialNumber" name="serialNumber" type="text" maxlength="40" autocomplete="off"
+             th:value="${form.serialNumber}">
+    </div>
+    <div class="field">
+      <label for="meterUnit" th:text="#{fleet.equipment.unit}">Medido em</label>
+      <select id="meterUnit" name="meterUnit" required>
+        <option th:each="u : ${units}" th:value="${u}" th:text="#{${'fleet.unit.' + u}}"
+                th:selected="${form.meterUnit != null and form.meterUnit == u}">Horas</option>
+      </select>
+      <p class="muted" th:text="#{fleet.equipment.unit.hint}">Máquinas em horas, veículos em km.</p>
+    </div>
+    <div class="field">
+      <label for="meterReading" th:text="#{fleet.equipment.reading.current}">Leitura atual</label>
+      <input id="meterReading" name="meterReading" type="text" inputmode="decimal" required
+             th:value="${form.meterReading}">
+      <p class="muted" th:text="#{fleet.equipment.reading.hint}">Leitura do painel. Não pode diminuir depois.</p>
     </div>
     <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
   </form>

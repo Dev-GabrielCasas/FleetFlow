@@ -10,8 +10,16 @@ public class FleetException extends RuntimeException {
   public static final String INVALID_CODE = "invalidcode";
   public static final String INVALID_NAME = "invalidname";
   public static final String INVALID_TYPE = "invalidtype";
+  public static final String INVALID_UNIT = "invalidunit";
+  public static final String INVALID_BRAND = "invalidbrand";
   public static final String INVALID_MODEL = "invalidmodel";
-  public static final String INVALID_HOUR_METER = "invalidhourmeter";
+  public static final String INVALID_YEAR = "invalidyear";
+  public static final String INVALID_PLATE = "invalidplate";
+  public static final String INVALID_SERIAL = "invalidserial";
+  public static final String INVALID_CLIENT = "invalidclient";
+  public static final String INVALID_ADDRESS = "invalidaddress";
+  public static final String INVALID_METER = "invalidmeter";
+  public static final String METER_DECREASE = "meterdecrease";
   public static final String DUPLICATE = "duplicate";
   public static final String LIMIT_REACHED = "limit";
 

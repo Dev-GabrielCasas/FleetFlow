@@ -8,29 +8,48 @@
   <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
 
   <p><a class="button" th:href="@{/app/obras/nova}" th:text="#{fleet.site.new}">Nova obra</a></p>
-  <p class="muted" th:if="${#lists.isEmpty(items)}" th:text="#{fleet.site.empty}">Nenhuma obra.</p>
+
+  <form class="filters" th:action="@{/app/obras}" method="get">
+    <input type="search" name="q" th:value="${q}" maxlength="60" th:placeholder="#{fleet.site.search.placeholder}"
+           th:aria-label="#{fleet.search.label}">
+    <button class="button" type="submit" th:text="#{fleet.search.submit}">Buscar</button>
+  </form>
+
+  <p class="muted" th:if="${#lists.isEmpty(result.items)}" th:text="#{fleet.site.empty}">Nenhuma obra.</p>
 
   <ul class="people">
-    <li class="person" th:each="s : ${items}" th:classappend="${!s.active} ? 'inactive'">
+    <li class="person" th:each="s : ${result.items}" th:classappend="${!s.active} ? 'inactive'">
       <div class="person-head">
         <strong th:text="${s.name}">Loteamento Dubai</strong>
-        <span class="badge off" th:unless="${s.active}" th:text="#{fleet.inactive}">Inativa</span>
+        <span class="badge" th:if="${s.active}" th:text="#{fleet.site.status.active}">Ativa</span>
+        <span class="badge off" th:unless="${s.active}" th:text="#{fleet.site.status.completed}">Concluída</span>
       </div>
+      <div class="muted" th:if="${s.client != null}" th:text="#{fleet.site.client} + ': ' + ${s.client}">Cliente</div>
+      <div class="muted" th:if="${s.address != null}" th:text="${s.address}">Endereço</div>
       <div class="actions">
         <a th:href="@{/app/obras/{id}/editar(id=${s.id})}" th:text="#{fleet.edit}">Editar</a>
         <details th:if="${s.active}">
-          <summary th:text="#{fleet.deactivate}">Desativar</summary>
-          <form th:action="@{/app/obras/{id}/desativar(id=${s.id})}" method="post">
-            <p class="muted" th:text="#{fleet.site.deactivate.confirm}">Confirma?</p>
+          <summary th:text="#{fleet.site.complete}">Concluir obra</summary>
+          <form th:action="@{/app/obras/{id}/concluir(id=${s.id})}" method="post">
+            <p class="muted" th:text="#{fleet.site.complete.confirm}">Confirma?</p>
             <button class="button danger" type="submit" th:text="#{fleet.confirm}">Confirmar</button>
           </form>
         </details>
-        <form th:unless="${s.active}" th:action="@{/app/obras/{id}/ativar(id=${s.id})}" method="post">
-          <button class="button" type="submit" th:text="#{fleet.activate}">Reativar</button>
+        <form th:unless="${s.active}" th:action="@{/app/obras/{id}/reabrir(id=${s.id})}" method="post">
+          <button class="button" type="submit" th:text="#{fleet.site.reopen}">Reabrir</button>
         </form>
       </div>
     </li>
   </ul>
+
+  <nav class="pager" th:if="${result.totalPages > 1}" th:aria-label="#{fleet.pager}">
+    <a th:if="${result.hasPrevious()}" th:href="@{/app/obras(q=${q},page=${result.page - 1})}"
+       th:text="#{fleet.pager.previous}">Anterior</a>
+    <span class="muted" th:text="#{fleet.pager.of(${result.page + 1}, ${result.totalPages})}">1 de 2</span>
+    <a th:if="${result.hasNext()}" th:href="@{/app/obras(q=${q},page=${result.page + 1})}"
+       th:text="#{fleet.pager.next}">Próxima</a>
+  </nav>
+  <p class="muted" th:text="#{fleet.total(${result.totalItems})}">N itens</p>
   <p><a th:href="@{/app}" th:text="#{fleet.back}">Voltar</a></p>
 </main>
 <div th:replace="~{fragments/layout :: footer}"></div>

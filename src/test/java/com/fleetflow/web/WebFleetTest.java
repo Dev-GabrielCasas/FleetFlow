@@ -84,6 +84,13 @@ class WebFleetTest extends IdentityTestSupport {
     submit(c, "/login", "/login", Map.of("login", login, "password", password));
   }
 
+  private static String idOf(String listHtml, String code) {
+    // O primeiro formulário de ação da linha carrega o id do ativo: /app/equipamentos/{id}/leitura
+    Matcher m = Pattern.compile("/app/equipamentos/([0-9a-f-]{36})/editar").matcher(listHtml);
+    assertThat(m.find()).as("ativo %s na lista", code).isTrue();
+    return m.group(1);
+  }
+
   @Test
   @DisplayName("admin cadastra equipamento e obra pelas telas; operador recebe 403")
   void adminRegistersOperatorIsDenied() throws Exception {
@@ -97,28 +104,43 @@ class WebFleetTest extends IdentityTestSupport {
 
     // Equipamento: cria, aparece na lista; repetir mostra o erro no formulário.
     Map<String, String> form =
-        Map.of("code", "D4 01", "type", "TRATOR_ESTEIRA", "model", "CAT D4", "hourMeter", "1234,5");
+        Map.of(
+            "code", "D4 01", "type", "TRATOR_ESTEIRA", "brand", "Caterpillar", "model", "D4",
+            "plate", "", "serialNumber", "SER-D4-01", "meterUnit", "HOURS", "meterReading", "1234,5");
     HttpResponse<String> created = submit(c, "/app/equipamentos/novo", "/app/equipamentos", form);
     assertThat(created.statusCode()).isEqualTo(302);
     String list = get(c, "/app/equipamentos").body();
-    assertThat(list).contains("D4 01").contains("Trator de esteira");
+    assertThat(list).contains("D4 01").contains("Trator de esteira").contains("1.234,5 h").contains("SER-D4-01");
 
     HttpResponse<String> repeated = submit(c, "/app/equipamentos/novo", "/app/equipamentos", form);
     assertThat(repeated.statusCode()).isEqualTo(200);
-    assertThat(repeated.body()).contains("Já existe um item com esse nome");
+    assertThat(repeated.body()).contains("Já existe um cadastro com essa identificação");
 
     HttpResponse<String> badMeter =
         submit(
             c,
             "/app/equipamentos/novo",
             "/app/equipamentos",
-            Map.of("code", "D6 02", "type", "OUTRO", "model", "", "hourMeter", "abc"));
-    assertThat(badMeter.body()).contains("Horímetro inválido");
+            Map.of("code", "D6 02", "type", "OUTRO", "meterUnit", "HOURS", "meterReading", "abc"));
+    assertThat(badMeter.body()).contains("Leitura inválida");
+
+    // Atualizar a leitura: sobe pode; diminuir não.
+    String id = idOf(list, "D4 01");
+    assertThat(submit(c, "/app/equipamentos", "/app/equipamentos/" + id + "/leitura", Map.of("meterReading", "1300")).statusCode()).isEqualTo(302);
+    assertThat(get(c, "/app/equipamentos").body()).contains("1.300,0 h");
+    submit(c, "/app/equipamentos", "/app/equipamentos/" + id + "/leitura", Map.of("meterReading", "10"));
+    HttpResponse<String> afterDecrease = get(c, "/app/equipamentos");
+    assertThat(afterDecrease.body()).contains("1.300,0 h").doesNotContain("10,0 h");
+
+    // Busca por texto.
+    assertThat(get(c, "/app/equipamentos?q=caterpillar").body()).contains("D4 01");
+    assertThat(get(c, "/app/equipamentos?q=naoexiste").body()).doesNotContain("D4 01");
 
     // Obra.
-    HttpResponse<String> site = submit(c, "/app/obras/nova", "/app/obras", Map.of("name", "Loteamento Dubai"));
+    HttpResponse<String> site =
+        submit(c, "/app/obras/nova", "/app/obras", Map.of("name", "Loteamento Dubai", "client", "Dubai SPE", "address", "Rua A"));
     assertThat(site.statusCode()).isEqualTo(302);
-    assertThat(get(c, "/app/obras").body()).contains("Loteamento Dubai");
+    assertThat(get(c, "/app/obras").body()).contains("Loteamento Dubai").contains("Dubai SPE");
 
     // O operador entra (já com a senha trocada) e não acessa o cadastro.
     CreatedOperator op = identityService.createOperator(account.id(), "zeca", "Zeca");

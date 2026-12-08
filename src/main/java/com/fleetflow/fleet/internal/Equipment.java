@@ -1,6 +1,9 @@
 package com.fleetflow.fleet.internal;
 
+import com.fleetflow.fleet.EquipmentData;
+import com.fleetflow.fleet.EquipmentStatus;
 import com.fleetflow.fleet.EquipmentType;
+import com.fleetflow.fleet.MeterUnit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Máquina da empresa. Interna ao módulo fleet: os outros módulos usam EquipmentSummary. */
+/** Ativo da empresa (máquina, veículo ou equipamento). Interno ao módulo fleet. */
 @Entity
 @Table(name = "equipment")
 public class Equipment {
@@ -31,10 +34,28 @@ public class Equipment {
   @Column(nullable = false)
   private EquipmentType type;
 
+  private String brand;
+
   private String model;
 
-  @Column(name = "hour_meter", nullable = false)
-  private BigDecimal hourMeter;
+  @Column(name = "model_year")
+  private Integer modelYear;
+
+  private String plate;
+
+  @Column(name = "serial_number")
+  private String serialNumber;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "meter_unit", nullable = false)
+  private MeterUnit meterUnit;
+
+  @Column(name = "meter_reading", nullable = false)
+  private BigDecimal meterReading;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private EquipmentStatus status;
 
   @Column(nullable = false)
   private boolean active;
@@ -44,29 +65,37 @@ public class Equipment {
 
   protected Equipment() {}
 
-  public Equipment(
-      UUID accountId,
-      UUID unitId,
-      String code,
-      EquipmentType type,
-      String model,
-      BigDecimal hourMeter) {
-    this.id = UUID.randomUUID();
-    this.accountId = accountId;
-    this.unitId = unitId;
-    this.code = code;
-    this.type = type;
-    this.model = model;
-    this.hourMeter = hourMeter;
-    this.active = true;
-    this.createdAt = Instant.now();
+  /** Os dados já chegam validados e normalizados pelo FleetService. */
+  public static Equipment create(UUID accountId, UUID unitId, EquipmentData data) {
+    Equipment e = new Equipment();
+    e.id = UUID.randomUUID();
+    e.accountId = accountId;
+    e.unitId = unitId;
+    e.status = EquipmentStatus.AVAILABLE;
+    e.active = true;
+    e.createdAt = Instant.now();
+    e.apply(data);
+    return e;
   }
 
-  public void update(String code, EquipmentType type, String model, BigDecimal hourMeter) {
-    this.code = code;
-    this.type = type;
-    this.model = model;
-    this.hourMeter = hourMeter;
+  public void apply(EquipmentData data) {
+    this.code = data.code();
+    this.type = data.type();
+    this.brand = data.brand();
+    this.model = data.model();
+    this.modelYear = data.modelYear();
+    this.plate = data.plate();
+    this.serialNumber = data.serialNumber();
+    this.meterUnit = data.meterUnit();
+    this.meterReading = data.meterReading();
+  }
+
+  public void setMeterReading(BigDecimal meterReading) {
+    this.meterReading = meterReading;
+  }
+
+  public void setStatus(EquipmentStatus status) {
+    this.status = status;
   }
 
   public void setActive(boolean active) {
@@ -85,12 +114,36 @@ public class Equipment {
     return type;
   }
 
+  public String getBrand() {
+    return brand;
+  }
+
   public String getModel() {
     return model;
   }
 
-  public BigDecimal getHourMeter() {
-    return hourMeter;
+  public Integer getModelYear() {
+    return modelYear;
+  }
+
+  public String getPlate() {
+    return plate;
+  }
+
+  public String getSerialNumber() {
+    return serialNumber;
+  }
+
+  public MeterUnit getMeterUnit() {
+    return meterUnit;
+  }
+
+  public BigDecimal getMeterReading() {
+    return meterReading;
+  }
+
+  public EquipmentStatus getStatus() {
+    return status;
   }
 
   public boolean isActive() {

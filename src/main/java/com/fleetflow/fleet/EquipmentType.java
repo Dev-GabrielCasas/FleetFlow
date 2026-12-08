@@ -1,6 +1,6 @@
 package com.fleetflow.fleet;
 
-/** Tipos de máquina do cadastro. O nome do enum é gravado como texto em equipment.type. */
+/** Tipos de ativo do inventário. O nome do enum é gravado como texto em equipment.type. */
 public enum EquipmentType {
   ESCAVADEIRA,
   TRATOR_ESTEIRA,
@@ -9,5 +9,8 @@ public enum EquipmentType {
   RETROESCAVADEIRA,
   ROLO_COMPACTADOR,
   CAMINHAO,
+  CAMINHAO_CACAMBA,
+  VEICULO_LEVE,
+  EQUIPAMENTO,
   OUTRO
 }
