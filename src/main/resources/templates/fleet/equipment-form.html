@@ -12,6 +12,14 @@
       <p class="muted" th:text="#{fleet.equipment.code.hint}">Ex.: D4 01</p>
     </div>
     <div class="field">
+      <label for="unitId" th:text="#{fleet.equipment.company}">Empresa</label>
+      <select id="unitId" name="unitId" required>
+        <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}"
+                th:selected="${form.unitId != null and form.unitId == c.id}">Empresa</option>
+      </select>
+      <p class="muted" th:text="#{fleet.equipment.company.hint}">Dona do ativo.</p>
+    </div>
+    <div class="field">
       <label for="type" th:text="#{fleet.equipment.type}">Tipo</label>
       <select id="type" name="type" required>
         <option th:each="t : ${types}" th:value="${t}" th:text="#{${'fleet.type.' + t}}"

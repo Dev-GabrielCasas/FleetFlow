@@ -6,6 +6,7 @@ import com.fleetflow.fleet.EquipmentType;
 import com.fleetflow.fleet.FleetException;
 import com.fleetflow.fleet.MeterReading;
 import com.fleetflow.fleet.MeterUnit;
+import java.util.UUID;
 
 /**
  * O que a pessoa digitou no formulário, ainda como texto. Serve para devolver os campos
@@ -20,10 +21,11 @@ public record EquipmentForm(
     String plate,
     String serialNumber,
     MeterUnit meterUnit,
-    String meterReading) {
+    String meterReading,
+    UUID unitId) {
 
   static EquipmentForm empty() {
-    return new EquipmentForm("", null, "", "", "", "", "", MeterUnit.HOURS, "0");
+    return new EquipmentForm("", null, "", "", "", "", "", MeterUnit.HOURS, "0", null);
   }
 
   static EquipmentForm from(EquipmentSummary e) {
@@ -36,7 +38,8 @@ public record EquipmentForm(
         nullToEmpty(e.plate()),
         nullToEmpty(e.serialNumber()),
         e.meterUnit(),
-        e.meterReading().toPlainString());
+        e.meterReading().toPlainString(),
+        e.unitId());
   }
 
   /** @throws FleetException se o ano ou a leitura não forem números válidos */
@@ -50,7 +53,7 @@ public record EquipmentForm(
       }
     }
     return new EquipmentData(
-        code, type, brand, model, year, plate, serialNumber, meterUnit, MeterReading.parse(meterReading));
+        code, type, brand, model, year, plate, serialNumber, meterUnit, MeterReading.parse(meterReading), unitId);
   }
 
   private static String nullToEmpty(String s) {

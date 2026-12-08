@@ -29,6 +29,8 @@ class HomeController {
     // A rota já exige login (SecurityConfig); orElseThrow só protege contra configuração errada.
     CurrentUser user = accessControl.current().orElseThrow();
     model.addAttribute("roleKey", "role." + user.role().name());
+    model.addAttribute(
+        "canManageCompanies", Permissions.allows(user.role(), Permission.ACCOUNT_SETTINGS));
     model.addAttribute("canManageFleet", Permissions.allows(user.role(), Permission.FLEET_MANAGE));
     model.addAttribute(
         "canManageUsers", Permissions.allows(user.role(), Permission.USER_MANAGE));

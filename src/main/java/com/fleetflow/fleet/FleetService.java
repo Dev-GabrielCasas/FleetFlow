@@ -1,6 +1,7 @@
 package com.fleetflow.fleet;
 
 import com.fleetflow.accounts.AccountService;
+import com.fleetflow.accounts.UnitSummary;
 import com.fleetflow.fleet.internal.Equipment;
 import com.fleetflow.fleet.internal.EquipmentRepository;
 import com.fleetflow.fleet.internal.Site;
@@ -12,8 +13,10 @@ import com.fleetflow.shared.db.AccountScope;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -72,10 +75,23 @@ public class FleetService {
    * @param page página, começando em 0
    */
   public PageResult<EquipmentSummary> listEquipment(String query, EquipmentStatus status, int page) {
+    return listEquipment(query, status, null, page);
+  }
+
+  /**
+   * Igual ao anterior, podendo filtrar pela empresa dona.
+   *
+   * @param unitId empresa (null = todas)
+   */
+  public PageResult<EquipmentSummary> listEquipment(
+      String query, EquipmentStatus status, UUID unitId, int page) {
     CurrentUser caller = access.requirePermission(Permission.FLEET_MANAGE);
     String pattern = likePattern(query);
     List<EquipmentStatus> statuses =
         status == null ? List.of(EquipmentStatus.values()) : List.of(status);
+    // Estas consultas abrem a própria transação: ficam ANTES do scope.call (não aninha).
+    Map<UUID, String> companies = companyNames(caller.accountId());
+    List<UUID> unitIds = unitId == null ? List.copyOf(companies.keySet()) : List.of(unitId);
     PageRequest request =
         PageRequest.of(
             Math.max(page, 0),
@@ -84,9 +100,9 @@ public class FleetService {
     return scope.call(
         caller.accountId(),
         () -> {
-          Page<Equipment> result = equipment.search(pattern, statuses, request);
+          Page<Equipment> result = equipment.search(pattern, statuses, unitIds, request);
           return new PageResult<>(
-              result.getContent().stream().map(FleetService::toSummary).toList(),
+              result.getContent().stream().map(e -> toSummary(e, companies)).toList(),
               result.getNumber(),
               result.getTotalPages(),
               result.getTotalElements());
@@ -97,26 +113,29 @@ public class FleetService {
   public List<EquipmentSummary> listActiveEquipment() {
     CurrentUser caller =
         access.requireAnyPermission(Permission.FLEET_MANAGE, Permission.PRODUCTION_LOG_CREATE);
+    Map<UUID, String> companies = companyNames(caller.accountId());
     return scope.call(
         caller.accountId(),
         () ->
             equipment.findAllByActiveTrueOrderByCodeAsc().stream()
-                .map(FleetService::toSummary)
+                .map(e -> toSummary(e, companies))
                 .toList());
   }
 
   public EquipmentSummary getEquipment(UUID id) {
     CurrentUser caller = access.requirePermission(Permission.FLEET_MANAGE);
-    return scope.call(caller.accountId(), () -> toSummary(loadEquipment(id)));
+    Map<UUID, String> companies = companyNames(caller.accountId());
+    return scope.call(caller.accountId(), () -> toSummary(loadEquipment(id), companies));
   }
 
   public EquipmentSummary createEquipment(EquipmentData input) {
     CurrentUser caller = access.requirePermission(Permission.FLEET_MANAGE);
     EquipmentData data = cleanEquipment(input);
 
-    // Estas duas consultas abrem a própria transação: ficam ANTES do scope.call (não aninha).
+    // Estas consultas abrem a própria transação: ficam ANTES do scope.call (não aninha).
     int max = accounts.findById(caller.accountId(), caller.accountId()).orElseThrow().maxEquipment();
-    UUID unitId = accounts.listUnits(caller.accountId()).getFirst().id(); // MVP: uma unidade
+    Map<UUID, String> companies = companyNames(caller.accountId());
+    UUID unitId = resolveCompany(data.unitId(), companies);
 
     return saving(
         () ->
@@ -127,13 +146,25 @@ public class FleetService {
                     throw new FleetException(FleetException.LIMIT_REACHED);
                   }
                   return toSummary(
-                      equipment.saveAndFlush(Equipment.create(caller.accountId(), unitId, data)));
+                      equipment.saveAndFlush(
+                          Equipment.create(
+                              caller.accountId(),
+                              unitId,
+                              new EquipmentData(
+                                  data.code(), data.type(), data.brand(), data.model(),
+                                  data.modelYear(), data.plate(), data.serialNumber(),
+                                  data.meterUnit(), data.meterReading(), unitId))),
+                      companies);
                 }));
   }
 
   public EquipmentSummary updateEquipment(UUID id, EquipmentData input) {
     CurrentUser caller = access.requirePermission(Permission.FLEET_MANAGE);
     EquipmentData data = cleanEquipment(input);
+    Map<UUID, String> companies = companyNames(caller.accountId());
+    if (data.unitId() != null) {
+      resolveCompany(data.unitId(), companies); // empresa precisa ser desta conta
+    }
     return saving(
         () ->
             scope.call(
@@ -142,7 +173,7 @@ public class FleetService {
                   Equipment e = loadEquipment(id);
                   requireNotLower(data.meterReading(), e.getMeterReading());
                   e.apply(data);
-                  return toSummary(equipment.saveAndFlush(e));
+                  return toSummary(equipment.saveAndFlush(e), companies);
                 }));
   }
 
@@ -150,13 +181,14 @@ public class FleetService {
   public EquipmentSummary updateMeterReading(UUID id, BigDecimal reading) {
     CurrentUser caller = access.requirePermission(Permission.FLEET_MANAGE);
     BigDecimal clean = cleanMeter(reading);
+    Map<UUID, String> companies = companyNames(caller.accountId());
     return scope.call(
         caller.accountId(),
         () -> {
           Equipment e = loadEquipment(id);
           requireNotLower(clean, e.getMeterReading());
           e.setMeterReading(clean);
-          return toSummary(equipment.saveAndFlush(e));
+          return toSummary(equipment.saveAndFlush(e), companies);
         });
   }
 
@@ -310,8 +342,11 @@ public class FleetService {
         year,
         plate,
         optional(in.serialNumber(), 40, FleetException.INVALID_SERIAL),
-        in.meterUnit(),
-        cleanMeter(in.meterReading()));
+            in.meterUnit(),
+            cleanMeter(in.meterReading()),
+            in.unitId());
+
+
   }
 
   private static SiteData cleanSite(SiteData in) {
@@ -351,7 +386,28 @@ public class FleetService {
     return text == null ? "" : text.trim().replaceAll("\\s+", " ");
   }
 
-  private static EquipmentSummary toSummary(Equipment e) {
+  /** id -> nome das empresas da conta. Abre a própria transação: chamar fora de um AccountScope. */
+  private Map<UUID, String> companyNames(UUID accountId) {
+    return accounts.listUnits(accountId).stream()
+        .collect(Collectors.toMap(UnitSummary::id, UnitSummary::name));
+  }
+
+  /** Empresa pedida (ou a primeira da conta, se não pediu). Empresa de outra conta = inválida. */
+  private static UUID resolveCompany(UUID requested, Map<UUID, String> companies) {
+    if (requested == null) {
+      // MVP/compatibilidade: sem empresa informada, usa a primeira por nome (a "Matriz").
+      return companies.entrySet().stream()
+          .min(Map.Entry.comparingByValue(String.CASE_INSENSITIVE_ORDER))
+          .orElseThrow(() -> new FleetException(FleetException.INVALID_COMPANY))
+          .getKey();
+    }
+    if (!companies.containsKey(requested)) {
+      throw new FleetException(FleetException.INVALID_COMPANY);
+    }
+    return requested;
+  }
+
+  private static EquipmentSummary toSummary(Equipment e, Map<UUID, String> companies) {
     return new EquipmentSummary(
         e.getId(),
         e.getCode(),
@@ -364,7 +420,9 @@ public class FleetService {
         e.getMeterUnit(),
         e.getMeterReading(),
         e.getStatus(),
-        e.isActive());
+        e.isActive(),
+        e.getUnitId(),
+        companies.get(e.getUnitId()));
   }
 
   private static SiteSummary toSummary(Site s) {

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{company.form.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="${editing} ? #{company.edit} : #{company.new}">Empresa</h1>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <form th:action="@{${action}}" method="post">
+    <div class="field">
+      <label for="name" th:text="#{company.name}">Nome da empresa</label>
+      <input id="name" name="name" type="text" maxlength="80" required autocomplete="off" th:value="${name}">
+      <p class="muted" th:text="#{company.name.hint}">Ex.: Irineu Imóveis</p>
+    </div>
+    <div class="field">
+      <label for="cnpj" th:text="#{company.cnpj.label}">CNPJ (opcional)</label>
+      <input id="cnpj" name="cnpj" type="text" inputmode="numeric" maxlength="18" autocomplete="off" th:value="${cnpj}">
+    </div>
+    <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
+  </form>
+  <p><a th:href="@{/app/empresas}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

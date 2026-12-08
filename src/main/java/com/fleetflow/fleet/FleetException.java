@@ -18,6 +18,7 @@ public class FleetException extends RuntimeException {
   public static final String INVALID_SERIAL = "invalidserial";
   public static final String INVALID_CLIENT = "invalidclient";
   public static final String INVALID_ADDRESS = "invalidaddress";
+  public static final String INVALID_COMPANY = "invalidcompany";
   public static final String INVALID_METER = "invalidmeter";
   public static final String METER_DECREASE = "meterdecrease";
   public static final String DUPLICATE = "duplicate";

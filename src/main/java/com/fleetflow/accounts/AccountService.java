@@ -104,9 +104,63 @@ public class AccountService {
     return scope.call(
         callerAccountId,
         () ->
-            units.findAllByOrderByNameAsc().stream()
-                .map(u -> new UnitSummary(u.getId(), u.getName(), u.getCnpj()))
-                .toList());
+            units.findAllByOrderByNameAsc().stream().map(AccountService::toSummary).toList());
+  }
+
+  /**
+   * Cria uma empresa (unidade/CNPJ) do grupo. Quem chama já checou a permissão: este módulo não
+   * conhece usuários, só recebe o accountId (veja CompanyService, no módulo fleet).
+   *
+   * @param cnpj opcional; se informado, precisa ser válido (aceita pontos, barra e hífen)
+   */
+  public UnitSummary createUnit(UUID accountId, String name, String cnpj) {
+    String cleanName = cleanUnitName(name);
+    String digits = Cnpj.normalizeOrNull(cnpj);
+    try {
+      return scope.call(
+          accountId,
+          () ->
+              toSummary(
+                  units.saveAndFlush(new Unit(UUID.randomUUID(), accountId, cleanName, digits))));
+    } catch (DataIntegrityViolationException e) {
+      throw new UnitException(UnitException.DUPLICATE);
+    }
+  }
+
+  public UnitSummary updateUnit(UUID accountId, UUID unitId, String name, String cnpj) {
+    String cleanName = cleanUnitName(name);
+    String digits = Cnpj.normalizeOrNull(cnpj);
+    try {
+      return scope.call(
+          accountId,
+          () -> {
+            Unit unit =
+                units
+                    .findById(unitId)
+                    .orElseThrow(() -> new UnitException(UnitException.NOT_FOUND));
+            unit.update(cleanName, digits);
+            return toSummary(units.saveAndFlush(unit));
+          });
+    } catch (DataIntegrityViolationException e) {
+      throw new UnitException(UnitException.DUPLICATE);
+    }
+  }
+
+  /** Vazio se a unidade não existir ou for de outra conta (o RLS a esconde). */
+  public Optional<UnitSummary> findUnit(UUID callerAccountId, UUID unitId) {
+    return scope.call(callerAccountId, () -> units.findById(unitId).map(AccountService::toSummary));
+  }
+
+  private static String cleanUnitName(String name) {
+    String clean = name == null ? "" : name.trim().replaceAll("\\s+", " ");
+    if (clean.isEmpty() || clean.length() > 80) {
+      throw new UnitException(UnitException.INVALID_NAME);
+    }
+    return clean;
+  }
+
+  private static UnitSummary toSummary(Unit u) {
+    return new UnitSummary(u.getId(), u.getName(), u.getCnpj());
   }
 
   private static AccountSummary toSummary(Account a) {

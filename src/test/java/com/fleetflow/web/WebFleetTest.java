@@ -136,6 +136,16 @@ class WebFleetTest extends IdentityTestSupport {
     assertThat(get(c, "/app/equipamentos?q=caterpillar").body()).contains("D4 01");
     assertThat(get(c, "/app/equipamentos?q=naoexiste").body()).doesNotContain("D4 01");
 
+    // Empresas do grupo: o administrador cria uma; ela aparece na lista e no formulário do ativo.
+    HttpResponse<String> company =
+        submit(c, "/app/empresas/nova", "/app/empresas", Map.of("name", "GF Terraplanagem", "cnpj", "11.222.333/0001-81"));
+    assertThat(company.statusCode()).isEqualTo(302);
+    assertThat(get(c, "/app/empresas").body()).contains("GF Terraplanagem").contains("11.222.333/0001-81");
+    HttpResponse<String> badCnpj =
+        submit(c, "/app/empresas/nova", "/app/empresas", Map.of("name", "Outra", "cnpj", "11.222.333/0001-82"));
+    assertThat(badCnpj.body()).contains("CNPJ inválido");
+    assertThat(get(c, "/app/equipamentos/novo").body()).contains("GF Terraplanagem");
+
     // Obra.
     HttpResponse<String> site =
         submit(c, "/app/obras/nova", "/app/obras", Map.of("name", "Loteamento Dubai", "client", "Dubai SPE", "address", "Rua A"));
@@ -152,5 +162,7 @@ class WebFleetTest extends IdentityTestSupport {
     assertThat(get(operator, "/app/equipamentos").statusCode()).isEqualTo(403);
     assertThat(get(operator, "/app/equipamentos/novo").statusCode()).isEqualTo(403);
     assertThat(get(operator, "/app/obras").statusCode()).isEqualTo(403);
+    assertThat(get(operator, "/app/empresas").statusCode()).isEqualTo(403);
+    assertThat(get(operator, "/app/empresas/nova").statusCode()).isEqualTo(403);
   }
 }
