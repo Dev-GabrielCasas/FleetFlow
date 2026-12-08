@@ -30,6 +30,26 @@ public class AccessControl {
   }
 
   /**
+   * Como {@link #requirePermission}, mas basta ter UMA das permissões (ex.: listar as máquinas
+   * ativas serve a quem gerencia a frota e a quem lança produção).
+   */
+  public CurrentUser requireAnyPermission(Permission first, Permission... others) {
+    CurrentUser user = current().orElseThrow(() -> new AccessDeniedException("Não autenticado"));
+    if (SessionUser.current().map(u -> u.mfaSetupRequired() || u.mustChangePassword()).orElse(true)) {
+      throw new AccessDeniedException("Conclua as etapas pendentes do acesso");
+    }
+    if (Permissions.allows(user.role(), first)) {
+      return user;
+    }
+    for (Permission other : others) {
+      if (Permissions.allows(user.role(), other)) {
+        return user;
+      }
+    }
+    throw new AccessDeniedException("Sem permissão");
+  }
+
+  /**
    * Exige usuário autenticado COM a permissão. Devolve o usuário para o chamador usar o accountId.
    *
    * @throws AccessDeniedException sem login ou sem permissão (a camada web responde 403)

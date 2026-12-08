@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{fleet.equipment.title})}"></head>
+<body>
+<main class="card wide">
+  <h1 th:text="#{fleet.equipment.heading}">Equipamentos</h1>
+  <p class="info" role="status" th:if="${okKey != null}" th:text="#{${okKey}}">Feito.</p>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+
+  <p><a class="button" th:href="@{/app/equipamentos/novo}" th:text="#{fleet.equipment.new}">Novo equipamento</a></p>
+  <p class="muted" th:if="${#lists.isEmpty(items)}" th:text="#{fleet.equipment.empty}">Nenhum equipamento.</p>
+
+  <ul class="people">
+    <li class="person" th:each="e : ${items}" th:classappend="${!e.active} ? 'inactive'">
+      <div class="person-head">
+        <strong th:text="${e.code}">D4 01</strong>
+        <span class="badge" th:text="#{${'fleet.type.' + e.type}}">Tipo</span>
+        <span class="badge off" th:unless="${e.active}" th:text="#{fleet.inactive}">Inativo</span>
+      </div>
+      <div class="muted">
+        <span th:if="${e.model != null}" th:text="${e.model} + ' · '">Modelo · </span>
+        <span th:text="#{fleet.equipment.hourmeter.value(${e.hourMeter})}">1234,5 h</span>
+      </div>
+      <div class="actions">
+        <a th:href="@{/app/equipamentos/{id}/editar(id=${e.id})}" th:text="#{fleet.edit}">Editar</a>
+        <details th:if="${e.active}">
+          <summary th:text="#{fleet.deactivate}">Desativar</summary>
+          <form th:action="@{/app/equipamentos/{id}/desativar(id=${e.id})}" method="post">
+            <p class="muted" th:text="#{fleet.equipment.deactivate.confirm}">Confirma?</p>
+            <button class="button danger" type="submit" th:text="#{fleet.confirm}">Confirmar</button>
+          </form>
+        </details>
+        <form th:unless="${e.active}" th:action="@{/app/equipamentos/{id}/ativar(id=${e.id})}" method="post">
+          <button class="button" type="submit" th:text="#{fleet.activate}">Reativar</button>
+        </form>
+      </div>
+    </li>
+  </ul>
+  <p><a th:href="@{/app}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

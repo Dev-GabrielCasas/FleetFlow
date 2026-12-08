@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragments/layout :: head(#{fleet.equipment.form.title})}"></head>
+<body>
+<main class="card">
+  <h1 th:text="${editing} ? #{fleet.equipment.edit} : #{fleet.equipment.new}">Equipamento</h1>
+  <p class="error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Erro</p>
+  <form th:action="@{${action}}" method="post">
+    <div class="field">
+      <label for="code" th:text="#{fleet.equipment.code}">Identificação</label>
+      <input id="code" name="code" type="text" maxlength="30" required autocomplete="off" th:value="${code}">
+      <p class="muted" th:text="#{fleet.equipment.code.hint}">Ex.: D4 01</p>
+    </div>
+    <div class="field">
+      <label for="type" th:text="#{fleet.equipment.type}">Tipo</label>
+      <select id="type" name="type" required>
+        <option th:each="t : ${types}" th:value="${t}" th:text="#{${'fleet.type.' + t}}"
+                th:selected="${type != null and type == t}">Tipo</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="model" th:text="#{fleet.equipment.model}">Modelo (opcional)</label>
+      <input id="model" name="model" type="text" maxlength="60" autocomplete="off" th:value="${model}">
+    </div>
+    <div class="field">
+      <label for="hourMeter" th:text="#{fleet.equipment.hourmeter}">Horímetro atual (h)</label>
+      <input id="hourMeter" name="hourMeter" type="text" inputmode="decimal" required th:value="${hourMeter}">
+      <p class="muted" th:text="#{fleet.equipment.hourmeter.hint}">Leitura atual do painel.</p>
+    </div>
+    <button class="button" type="submit" th:text="#{fleet.save}">Salvar</button>
+  </form>
+  <p><a th:href="@{/app/equipamentos}" th:text="#{fleet.back}">Voltar</a></p>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
